@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Teleflow — resumable, parallel Telegram downloads">
+  <rect width="1200" height="300" fill="#0B1220"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#D4A017"/>
+  <rect x="0" y="294" width="1200" height="6" fill="#D4A017"/>
+  <!-- download-arrow mark -->
+  <g transform="translate(96,78)">
+    <rect width="144" height="144" rx="32" fill="#225bff"/>
+    <path d="M72 34v62M48 78l24 26 24-26" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M44 122h56" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <text x="280" y="158" font-family="Arial, Helvetica, sans-serif" font-size="88" font-weight="bold" fill="#ffffff" letter-spacing="-1">Teleflow</text>
+  <text x="282" y="208" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#D4A017">Resumable, parallel Telegram downloads — no 20 MB cap.</text>
+  <text x="282" y="248" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#9AA7B8">MTProto user client · TypeScript + Node.js · CLI, local server, web GUI &amp; desktop app</text>
+</svg>

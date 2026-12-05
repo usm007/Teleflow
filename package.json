@@ -12,9 +12,9 @@
     "dist:linux": "electron-builder --linux",
     "test": "node dist/selftest.js"
   },
-  "keywords": ["telegram", "downloader", "mtproto", "telegram-downloader", "resumable"],
+  "keywords": ["telegram", "telegram-downloader", "telegram-channel-downloader", "mtproto", "downloader", "download-manager", "resumable-download", "parallel-download", "typescript", "nodejs", "electron", "cli"],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "input": "^1.0.1",
     "teleproto": "^1.236.0"

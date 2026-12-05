@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" role="img" aria-label="Teleflow architecture: Telegram, Teleflow server, GUI and CLI">
+  <rect width="960" height="380" fill="#ffffff"/>
+  <text x="480" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" fill="#0B1220">How Teleflow fits together</text>
+
+  <!-- Telegram box -->
+  <g>
+    <rect x="40" y="90" width="220" height="120" rx="14" fill="#0B1220"/>
+    <text x="150" y="140" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#ffffff">Telegram</text>
+    <text x="150" y="172" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#D4A017">MTProto</text>
+    <text x="150" y="196" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#9AA7B8">channels · chats · files</text>
+  </g>
+
+  <!-- Server box -->
+  <g>
+    <rect x="370" y="90" width="220" height="120" rx="14" fill="#225bff"/>
+    <text x="480" y="140" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#ffffff">Teleflow server</text>
+    <text x="480" y="172" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#ffffff">Node.js · localhost:8787</text>
+    <text x="480" y="196" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#C9D6FF">/api · downloads · history</text>
+  </g>
+
+  <!-- GUI box -->
+  <g>
+    <rect x="700" y="90" width="220" height="120" rx="14" fill="#F1F4F8" stroke="#0B1220" stroke-width="2"/>
+    <text x="810" y="140" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#0B1220">GUI</text>
+    <text x="810" y="172" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#225bff">browser · Electron window</text>
+    <text x="810" y="196" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#5A6B80">Downloads · Channels · Settings</text>
+  </g>
+
+  <!-- arrows Telegram <-> Server -->
+  <g stroke="#225bff" stroke-width="3" fill="none">
+    <line x1="260" y1="130" x2="370" y2="130" marker-end="url(#arr)"/>
+    <line x1="370" y1="180" x2="260" y2="180" marker-end="url(#arr)"/>
+  </g>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#225bff"/>
+    </marker>
+  </defs>
+  <text x="315" y="112" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#225bff">MTProto</text>
+
+  <!-- arrows Server <-> GUI -->
+  <g stroke="#225bff" stroke-width="3" fill="none">
+    <line x1="590" y1="130" x2="700" y2="130" marker-end="url(#arr)"/>
+    <line x1="700" y1="180" x2="590" y2="180" marker-end="url(#arr)"/>
+  </g>
+  <text x="645" y="112" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#225bff">HTTP · /api</text>
+
+  <!-- CLI box -->
+  <g>
+    <rect x="370" y="260" width="220" height="84" rx="14" fill="#F1F4F8" stroke="#0B1220" stroke-width="2"/>
+    <text x="480" y="296" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" fill="#0B1220">CLI</text>
+    <text x="480" y="324" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#5A6B80">teleflow download · channel · resume · serve</text>
+  </g>
+  <g stroke="#0B1220" stroke-width="3" fill="none">
+    <line x1="480" y1="260" x2="480" y2="210" marker-end="url(#arrB)"/>
+  </g>
+  <defs>
+    <marker id="arrB" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0B1220"/>
+    </marker>
+  </defs>
+  <text x="500" y="240" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#0B1220">same engine</text>
+
+  <text x="480" y="368" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#5A6B80">The desktop app bundles the server + GUI in one double-clickable app. The CLI and the server share the same download engine.</text>
+</svg>
