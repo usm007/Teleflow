@@ -30,10 +30,62 @@ export function defaultOutDir(): string {
   return process.env.TG_OUT_DIR || path.join(process.cwd(), "downloads");
 }
 
+export function apiCredentialsPath(): string {
+  return path.join(DATA_DIR, "api.json");
+}
+
+/**
+ * API credentials, resolved in this order:
+ *   1. TG_API_ID / TG_API_HASH environment variables
+ *   2. .teleflow/api.json (written by `teleflow serve` when the GUI's
+ *      first-time wizard supplies the credentials)
+ * Returns null when neither source has a usable pair. The values are
+ * never logged or printed.
+ */
+export function loadApiCredentials(): {
+  apiId: number;
+  apiHash: string;
+} | null {
+  const envIdRaw = process.env.TG_API_ID;
+  const envHash = process.env.TG_API_HASH;
+  if (envIdRaw && envHash) {
+    const apiId = Number(envIdRaw);
+    if (Number.isInteger(apiId) && apiId > 0) {
+      return { apiId, apiHash: envHash };
+    }
+    throw new Error(`TG_API_ID must be a positive integer, got: ${envIdRaw}`);
+  }
+  try {
+    const raw = fs.readFileSync(apiCredentialsPath(), "utf8");
+    const data = JSON.parse(raw) as { apiId?: unknown; apiHash?: unknown };
+    if (
+      typeof data.apiId === "number" &&
+      Number.isInteger(data.apiId) &&
+      data.apiId > 0 &&
+      typeof data.apiHash === "string" &&
+      data.apiHash.length > 0
+    ) {
+      return { apiId: data.apiId, apiHash: data.apiHash };
+    }
+  } catch {
+    // No api.json, unreadable, or invalid; fall through to null.
+  }
+  return null;
+}
+
+/** Save API credentials to .teleflow/api.json (mode 0600). */
+export function saveApiCredentials(apiId: number, apiHash: string): void {
+  ensureDataDir();
+  fs.writeFileSync(
+    apiCredentialsPath(),
+    JSON.stringify({ apiId, apiHash }),
+    { mode: 0o600 },
+  );
+}
+
 export function loadConfig(): Config {
-  const apiIdRaw = process.env.TG_API_ID;
-  const apiHash = process.env.TG_API_HASH;
-  if (!apiIdRaw || !apiHash) {
+  const creds = loadApiCredentials();
+  if (!creds) {
     throw new Error(
       "Missing Telegram API credentials.\n" +
         "Get api_id and api_hash from https://my.telegram.org, then export them:\n" +
@@ -41,13 +93,13 @@ export function loadConfig(): Config {
         "  export TG_API_HASH=abcdef0123456789abcdef0123456789",
     );
   }
-  const apiId = Number(apiIdRaw);
+  const apiId = creds.apiId;
   if (!Number.isInteger(apiId) || apiId <= 0) {
-    throw new Error(`TG_API_ID must be a positive integer, got: ${apiIdRaw}`);
+    throw new Error(`TG_API_ID must be a positive integer, got: ${apiId}`);
   }
   return {
     apiId,
-    apiHash,
+    apiHash: creds.apiHash,
     phone: process.env.TG_PHONE || undefined,
     sessionPath: process.env.TG_SESSION || path.join(DATA_DIR, "session.txt"),
     outDir: defaultOutDir(),

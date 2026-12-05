@@ -117,6 +117,47 @@ node dist/index.js resume --out ./downloads
 Press Ctrl+C to stop. Progress is saved, so run the same command again to
 resume. If a complete file already exists with the right size, it is skipped.
 
+## Teleflow server (for the GUI)
+
+The GUI is a static page, so it talks to a small local server for
+everything real: your dialogs, file browsing, downloads and progress.
+
+```sh
+teleflow serve                 # http://127.0.0.1:8787
+teleflow serve --port 9000     # another port
+```
+
+The server binds **localhost only** (`127.0.0.1`) — it is never reachable
+from the network. It starts even with no session and no API credentials;
+the GUI's first-time wizard supplies the `api_id` and `api_hash` through
+it, and they are saved to `.teleflow/api.json` (mode 0600) for later runs.
+The CLI also reads that file, so `TG_API_ID`/`TG_API_HASH` in the
+environment are no longer the only way to provide credentials (they still
+take priority when set). Stop the server with Ctrl+C; it disconnects
+cleanly.
+
+Endpoints (all under `/api`, all JSON, CORS enabled for the GUI):
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/session` | Whether a saved session is valid; `{loggedIn, user?}` |
+| `POST /api/login/credentials` | Save `{apiId, apiHash}` (validated first) |
+| `POST /api/login/phone` | Send the login code to `{phone}` |
+| `POST /api/login/code` | Submit `{code}`; `{needsPassword}` when 2FA is on |
+| `POST /api/login/password` | Submit the 2FA `{password}` |
+| `POST /api/login/resend` | Resend the login code |
+| `GET /api/dialogs` | All dialogs: channels, supergroups, groups, chats, bots, Saved Messages, sorted by name |
+| `GET /api/dialogs/:id/files?limit=50` | Recent files in a dialog, newest first (max 200) |
+| `POST /api/download` | Start a download from a message `{link}` or `{dialogId, messageId}`; returns a `jobId` at once |
+| `GET /api/jobs` | Download jobs with live progress (downloaded, total, percent, speed, ETA) |
+| `POST /api/jobs/:id/pause` / `resume` / `cancel` | Control a job |
+| `GET /api/history` | Download history from `.teleflow/history.json` |
+| `GET` / `POST /api/settings` | Server defaults: output dir, workers, speed limit, organise, save-caption, skip-duplicates |
+| `POST /api/logout` | Disconnect and delete the saved session |
+
+Every response is `{ok:true, ...}` on success or
+`{ok:false, error:"..."}` on failure, with a matching HTTP status.
+
 ## History, duplicates and resume
 
 Completed downloads are recorded in `.teleflow/history.json` (channel, message

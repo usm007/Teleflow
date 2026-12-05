@@ -56,6 +56,15 @@ Usage:
       are picked up where they left off, and downloads recorded as
       failed in the history are tried again.
 
+  teleflow serve [--port <n>]
+      Start the local HTTP server the Teleflow GUI talks to, on
+      http://127.0.0.1:8787 by default (localhost only, never the
+      network). The GUI lists your real dialogs, browses files, starts
+      downloads and shows live progress through it. The server starts
+      even with no session and no API credentials; the GUI's first-time
+      wizard supplies the api_id and api_hash through it. Stop it with
+      Ctrl+C.
+
 Download options:
   --out <dir>        Output directory (default: ./downloads)
   --name <file>      Override the output file name (single download only)
@@ -71,6 +80,9 @@ Download options:
   --force            Re-download even if already downloaded
   --save-caption     Save the message text next to the file as .txt
   --speed-limit <n>  Cap total download speed, in MB/s
+
+Server options:
+  --port <n>         Port for teleflow serve (default: 8787)
 
 Channel options (in addition to the download options above, except --name):
   --from <id>        First message id to consider (inclusive)
@@ -106,6 +118,7 @@ interface Flags {
   from?: number;
   to?: number;
   limit?: number;
+  port?: number;
   positional: string[];
 }
 
@@ -122,6 +135,7 @@ const VALUE_FLAGS = new Set([
   "--from",
   "--to",
   "--limit",
+  "--port",
 ]);
 
 function parseArgs(argv: string[]): { command: string; flags: Flags } {
@@ -144,6 +158,7 @@ function parseArgs(argv: string[]): { command: string; flags: Flags } {
       else if (a === "--from") flags.from = Number(v);
       else if (a === "--to") flags.to = Number(v);
       else if (a === "--limit") flags.limit = Number(v);
+      else if (a === "--port") flags.port = Number(v);
     } else if (a === "--force") {
       flags.force = true;
     } else if (a === "--save-caption") {
@@ -492,6 +507,21 @@ async function main(): Promise<void> {
   if (command === "channel" && !flags.positional[0]) {
     console.error("Missing channel.\n" + USAGE);
     process.exitCode = 2;
+    return;
+  }
+
+  // `serve` starts with no session and no credentials: the GUI's
+  // first-time wizard supplies the api_id/api_hash through it. Handle
+  // it before loadConfig(), which would otherwise demand credentials.
+  if (command === "serve") {
+    if (
+      flags.port !== undefined &&
+      (!Number.isInteger(flags.port) || flags.port < 1 || flags.port > 65535)
+    ) {
+      throw new Error("--port must be an integer between 1 and 65535.");
+    }
+    const { serve } = await import("./server");
+    await serve(flags.port ?? 8787);
     return;
   }
 
