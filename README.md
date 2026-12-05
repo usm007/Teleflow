@@ -1,130 +1,197 @@
-<img width="1677" height="552" alt="Screenshot_1" src="https://github.com/user-attachments/assets/623022c9-0d61-4983-a77e-31e9b1151db8" />
+# Teleflow v5.0 — Telegram file downloader
 
-# TELEFLOW v4 - Telegram Video Downloader
-Teleflow is a desktop Telegram video downloader built with PySide6 + Telethon, focused on speed, stable concurrent downloads, and clean workflow from chat scan to batch download.
+A resumable, parallel Telegram file downloader. Built on MTProto as a user
+client (not the Bot API, which caps downloads at 20 MB). Written in
+TypeScript, runs on Node.js (Windows, Linux, macOS) from one codebase.
 
----
+## What's new in v5.0
 
-## Latest Release
+A complete rewrite of Teleflow. v5.0 replaces the Python/PySide6 v4.0 with a
+TypeScript + Node.js downloader and a web GUI, keeping the same goal — fast,
+stable, resumable Telegram downloads — and fixing the instability that made
+v4.0 unreliable. The v4.0 Python code is preserved on the `legacy/v4`
+branch. Highlights over v4.0:
 
-- Portable executable: `Teleflow_v4.exe`
-- Installer executable: `Teleflow_v4_Setup.exe`
-- Release page: https://github.com/usm007/Teleflow-4.0/releases/
+- Parallel 1 MB pieces with per-piece retry and FloodWait handling.
+- Pause and resume that survives between sessions (even after a hard kill),
+  with a file-reference refresh so long downloads don't fail mid-way.
+- Bulk channel download, batch link lists, type/name filters, auto-organise,
+  skip-duplicates history, captions, speed limit, and `teleflow resume`.
+- A web GUI (see the `teleflow` web app) with channel browsing, settings,
+  history, drag and drop, and a light/dark theme.
+- Cross-platform: one codebase runs on Windows, Linux and macOS.
 
-## Legacy Versions (History Preserved)
+## Why this one is stable
 
-Older Teleflow lines are now preserved in this same repository as dedicated branches:
+The usual reason a Telegram downloader is unstable is not the language —
+it is the missing pieces. This one has them:
 
-- `legacy/v1`
-- `legacy/v2`
-- `legacy/v3`
+- **Parallel pieces.** A file is split into 1 MB pieces. Each piece is
+  downloaded independently with `iterDownload(offset, limit)`, 4 at a time
+  by default. A slow or failed piece never blocks the rest.
+- **Resume.** Completed pieces are recorded in `<file>.part.state.json`.
+  A killed or crashed run resumes from the pieces it already has. The
+  temp file is opened without truncating, so already-downloaded pieces
+  are kept. Resume works between sessions: re-run the same command (or
+  `teleflow resume`) and it picks up exactly where it left off. A partially
+  written piece is never trusted — it is not marked done, so it is
+  re-downloaded in full.
+- **File-reference refresh.** If a file reference expires in the middle
+  of a long download, the downloader re-fetches the message and retries
+  the piece against the fresh reference (up to 3 refreshes per piece),
+  so the run keeps going instead of failing. Re-running also fixes it,
+  since resume always re-resolves the message.
+- **Per-piece retry.** A failed piece is retried with exponential backoff
+  (up to 5 times by default). A transient network error never kills the
+  whole download.
+- **FloodWait honoured.** On `FloodWaitError` the worker waits exactly the
+  seconds Telegram demands (plus a small buffer), then retries the same
+  piece without burning a retry.
+- **Atomic finish.** Data goes to `<file>.part`. Only after the size is
+  verified is it renamed to the final name, so you never get a half file
+  that looks complete.
+- **Streaming.** Chunks are written to disk as they arrive; the whole file
+  is never held in memory.
 
+## Setup
 
-## Key Features
+Node.js 18+ is required. Install dependencies, then build:
 
-- Download Videos from Telegram: Easily save videos from your Telegram chats to your computer.
-- Multiple Downloads at Once: Download several videos at the same time, making the process faster.
-- Easy Login: You only need to log in once; Teleflow remembers your session for next time.
-- Quick Chat Scanning: The app quickly scans your chats to find videos, and remembers what it scanned to save time later.
-- Progress Tracking: See how many videos have been scanned and downloaded, with clear progress bars and numbers.
-- Search and Sort: Find videos easily by searching or sorting them.
-- Select and Batch Download: Select all or specific videos and download them in one go.
-- Simple Interface: The app is designed to be easy to use, with clear buttons and instructions.
-- Safe and Private: Your login and downloads are kept private on your computer.
-
----
-
-## Installation & Setup
-
-### 1. Clone repository
-
-```bash
-git clone https://github.com/usm007/Teleflow-4.0.git
-cd Teleflow-4.0
+```sh
+npm install
+npm run build
 ```
 
-### 2. Install dependencies
+Get `api_id` and `api_hash` from https://my.telegram.org, then export them:
 
-```bash
-pip install -r requirements.txt
+```sh
+export TG_API_ID=123456
+export TG_API_HASH=abcdef0123456789abcdef0123456789
 ```
 
-### 3. Run app
+## Usage
 
-```bash
-python main.py
+```sh
+# Log in once. Prompts for phone, the code Telegram sends, and the 2FA
+# password if set. The session is saved to .teleflow/session.txt (mode 0600).
+node dist/index.js login
+
+# Download a file from a message link.
+node dist/index.js download https://t.me/<channel>/<messageId>
+node dist/index.js download https://t.me/c/<channelId>/<messageId>
+node dist/index.js download <channel> <messageId>
+
+# Several links in one go (downloaded in sequence; a failure does not
+# stop the rest, and a summary is printed at the end).
+node dist/index.js download https://t.me/a/1 https://t.me/b/2 https://t.me/c/3
+
+# A list of links from a text file (one per line; # comments and blank
+# lines ignored; "<channel> <id>" pairs also work).
+node dist/index.js download --list links.txt
+
+# Download every file in a channel or group (public or private, as long
+# as you are a member). A username, a t.me link, or a private-channel id.
+node dist/index.js channel somechannel
+node dist/index.js channel https://t.me/somechannel --from 100 --to 200
+node dist/index.js channel somechannel --limit 50 --type video
+
+# Resume every interrupted or failed download.
+node dist/index.js resume
+node dist/index.js resume --out ./downloads
+
+# Options (download, channel and resume):
+#   --out <dir>        Output directory (default: ./downloads)
+#   --name <file>      Override the output file name (single download only)
+#   --workers <n>      Parallel pieces (default: 4)
+#   --retries <n>      Retries per piece (default: 5)
+#   --list <file>      Text file with one link per line
+#   --type <kind>      Only this kind: video, audio, photo, document, all
+#   --match <glob>     Only files whose name matches, e.g. "*.pdf"
+#   --organise <mode>  Sort into subfolders: channel, date, type, none
+#   --force            Re-download even if already downloaded
+#   --save-caption     Save the message text next to the file as .txt
+#   --speed-limit <n>  Cap total download speed, in MB/s
+# Channel options (also): --from <id>, --to <id>, --limit <n>
 ```
 
----
+Press Ctrl+C to stop. Progress is saved, so run the same command again to
+resume. If a complete file already exists with the right size, it is skipped.
 
-## Build Windows Executables
+## History, duplicates and resume
 
-Prerequisites:
+Completed downloads are recorded in `.teleflow/history.json` (channel, message
+id, file name, size, path, when it finished). A repeat run skips anything
+already recorded as completed whose file is still on disk with the right
+size; `--force` re-downloads it. A download that is interrupted or fails
+is recorded as `in-progress` or `failed`, and `teleflow resume` picks those
+up again — partial `.part` files resume from the pieces they already have.
+`teleflow resume` also scans the output directory for `.part` files; one with
+no history entry (so its source message is unknown) is reported and left
+alone.
 
-- Python environment with dependencies installed
-- `pyinstaller`
-- Inno Setup 6 (for installer build)
+## Organising, filtering and captions
 
-Recommended build commands:
+- `--organise channel` puts each file under `<out>/<channel-name>/`;
+  `date` under `<out>/<YYYY-MM>/` (message date); `type` under
+  `<out>/<video|audio|photo|document>/`. Default `none` keeps files flat.
+- `--type` and `--match` filter what is downloaded. A photo is any image
+  (a photo, or an image sent as a file); anything else that is a file
+  (PDF, zip, ...) is a document. `--match` is a glob (`*.pdf`, `*.mp3`),
+  matched case-insensitively.
+- `--save-caption` writes the message text next to the file as `.txt`
+  (same base name), so the context travels with the download.
+- `--speed-limit` caps the total throughput in MB/s across all workers
+  (and across a whole batch or channel run), using a token bucket.
 
-```bat
-scripts\build_portable.bat
-scripts\build_installer.bat
+## Tests
+
+```sh
+npm test                          # pure logic: links, resume state, pieces, config,
+                                  # link lists, filters, organise, history, captions,
+                                  # speed limiter, resume scan, channel refs
+node test/mock-download-test.js   # downloader core + runner with a mock Telegram client
 ```
 
-Optional code signing:
+The mock test verifies, without any Telegram connection, that parallel
+download produces the exact bytes, that a partial run resumes and only
+fetches the missing pieces, and that a failing piece is retried — and that
+the runner filters, skips duplicates from history, writes captions,
+paces with the speed limiter, and records failures.
 
-```bat
-set SIGN_CERT_SHA1=YOUR_CERT_THUMBPRINT
-```
+A live end-to-end download needs your own `TG_API_ID` / `TG_API_HASH`
+and a phone code; that part cannot be tested without your credentials.
 
-If Inno Setup is in a custom location:
+## Layout
 
-```bat
-set ISCC=YOUR_FULL_PATH_TO_ISCC.exe
-```
+- `src/index.ts` — CLI (`login`, `download`, `channel`, `resume`, flags).
+- `src/client.ts` — Teleproto client, auth, session persistence.
+- `src/resolve.ts` — message-link parsing, file resolution (name/size).
+- `src/download.ts` — parallel pieces, resume state, retry, FloodWait,
+  speed limiter, `--force`.
+- `src/channel.ts` — channel references, message iteration, ranges.
+- `src/linklist.ts` — batch link lists and multi-link arguments.
+- `src/runner.ts` — per-file orchestration: filter, history, organise,
+  caption, download, summary.
+- `src/filters.ts` — media kinds, glob matching, type/name filters.
+- `src/organise.ts` — `--organise` subfolder paths.
+- `src/history.ts` — `.teleflow/history.json`: completed/failed/in-progress.
+- `src/ratelimit.ts` — token-bucket speed limiter.
+- `src/caption.ts` — `--save-caption` .txt files.
+- `src/resume.ts` — scanning for `.part` files.
+- `src/progress.ts` — progress bar (percent, speed, ETA).
+- `src/config.ts` — credentials, paths, formatting helpers.
+- `src/selftest.ts` — pure-logic self-test.
+- `test/mock-download-test.js` — mock-client integration test.
 
-Build outputs:
+## Notes
 
-- `dist\Teleflow_v4.exe` (portable)
-- `release\Teleflow_v4_Setup.exe` (installer)
-
----
-
-## Download Prebuilt Files
-
-Use GitHub Releases to download prebuilt binaries:
-
-- https://github.com/usm007/Teleflow-4.0/releases
-
----
-
-## Telegram API Credentials
-
-To use the app you need your own Telegram API credentials:
-
-1. Open https://my.telegram.org
-2. Sign in with your phone number
-3. Open API Development Tools and create an app
-4. Enter `api_id` and `api_hash` in Teleflow
-
----
-
-## Tech Stack
-
-- PySide6 (Qt for Python)
-- Telethon (Telegram MTProto)
-- qasync (asyncio + Qt event loop integration)
-
----
-
-## Project Structure
-
-- `main.py`: UI flow, page navigation, event wiring
-- `core.py`: Telegram auth, scanning, queue/download engine
-- `assets.py`: custom UI widgets and painted components
-- `themes.py` / `stylesheet_builder.py`: theme tokens and stylesheet generation
-
----
-
-Note: Use this tool for personal backup and lawful usage only. Respect Telegram terms and content ownership.
+- Uses [teleproto](https://npmjs.com/package/teleproto), the actively
+  maintained fork of GramJS (`telegram` on npm is archived and no longer
+  maintained).
+- If `HTTPS_PROXY` / `https_proxy` is set, the client connects to Telegram
+  through that HTTP proxy (CONNECT tunnel). This is required on machines
+  whose egress goes through an HTTP proxy, where raw MTProto TCP is reset.
+  With no proxy env var it connects directly.
+- The session file is a login credential. Keep `.teleflow/session.txt` private
+  (it is written with mode 0600) and never share it.
+- Downloads are limited by Telegram to 2 GB per file (4 GB on Premium).
