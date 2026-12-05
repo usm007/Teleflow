@@ -1,0 +1,2946 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Teleflow</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      :root{
+        color-scheme: light;
+        /* Astryx tokens */
+        --ink:#000000;
+        --paper:#ffffff;
+        --accent:#225bff;
+        --accent-btn:#225bff;
+        --accent-btn-hover:#3a6dff;
+        --accent-ink:#ffffff;
+        --accent-dim:rgba(34,91,255,.10);
+        --bg:#ffffff;
+        --sidebar-bg:#f7f7f8;
+        --surface:#ffffff;
+        --surface-2:#f4f4f5;
+        --surface-3:#e8e8eb;
+        --border:#d7d7dc;
+        --border-soft:#e6e6ea;
+        --text:#000000;
+        --text-2:#3f3f46;
+        --muted:#6d6d76;
+        --green:#0c8a54;
+        --green-dim:rgba(12,138,84,.12);
+        --amber:#8a5f00;
+        --amber-dim:rgba(176,124,10,.14);
+        --red:#d92d20;
+        --red-dim:rgba(217,45,32,.10);
+        --grey-dim:rgba(90,90,100,.12);
+        --topbar-bg:rgba(255,255,255,.92);
+        --row-hover:rgba(0,0,0,.03);
+        --toast-shadow:0 12px 32px rgba(0,0,0,.22);
+        --radius:14px;
+        --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+        --serif:Georgia,"Times New Roman",Times,serif;
+        --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      }
+      html[data-theme="dark"]{
+        color-scheme: dark;
+        --ink:#f5f5f7;
+        --paper:#0e0e11;
+        --accent:#7d9bff;
+        --accent-btn:#225bff;
+        --accent-btn-hover:#3a6dff;
+        --accent-dim:rgba(125,155,255,.16);
+        --bg:#0e0e11;
+        --sidebar-bg:#131318;
+        --surface:#17171c;
+        --surface-2:#1e1e24;
+        --surface-3:#2a2a32;
+        --border:#3a3a44;
+        --border-soft:#26262e;
+        --text:#f5f5f7;
+        --text-2:#c3c3cc;
+        --muted:#8e8e99;
+        --green:#3ecf8e;
+        --green-dim:rgba(62,207,142,.13);
+        --amber:#f0b64a;
+        --amber-dim:rgba(240,182,74,.13);
+        --red:#f26d6d;
+        --red-dim:rgba(242,109,109,.12);
+        --grey-dim:rgba(139,158,175,.14);
+        --topbar-bg:rgba(14,14,17,.92);
+        --row-hover:rgba(255,255,255,.04);
+        --toast-shadow:0 12px 32px rgba(0,0,0,.5);
+      }
+      body{
+        background:var(--bg);
+        color:var(--text);
+        font-family:var(--serif);
+        font-size:15.5px;
+        line-height:1.55;
+        -webkit-font-smoothing:antialiased;
+      }
+      button, input, select, textarea{ font-family:var(--sans); }
+      h1, h2, h3{ font-family:var(--sans); }
+      ::selection{ background:rgba(34,91,255,.28); }
+      a{ color:var(--accent); }
+
+      /* ---------- Top bar ---------- */
+      .topbar{
+        position:sticky; top:0; z-index:40;
+        background:var(--topbar-bg);
+        backdrop-filter:blur(10px);
+        border-bottom:1px solid var(--border-soft);
+      }
+      .topbar-in{
+        max-width:1280px; margin:0 auto; padding:10px 20px;
+        display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+      }
+      .brand{ display:flex; align-items:center; gap:11px; min-width:0; }
+      .brand-mark{
+        width:34px; height:34px; border-radius:9px; flex:none;
+        background:var(--accent-btn);
+        display:flex; align-items:center; justify-content:center;
+      }
+      .brand-mark svg{ width:19px; height:19px; display:block; }
+      .brand-name{ font-family:var(--sans); font-size:18px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--ink); }
+      .brand-sub{ font-family:var(--sans); font-size:11.5px; color:var(--muted); font-weight:600; line-height:1.2; }
+      .top-search{ flex:1; max-width:420px; min-width:180px; }
+      .topbar-right{ margin-left:auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .session{
+        display:flex; align-items:center; gap:9px;
+        background:var(--surface-2); border:1px solid var(--border-soft);
+        border-radius:999px; padding:5px 14px 5px 6px;
+        font-family:var(--sans);
+      }
+      .avatar{
+        width:28px; height:28px; border-radius:50%; flex:none;
+        background:var(--accent-btn); color:#fff;
+        display:flex; align-items:center; justify-content:center;
+        font-size:12.5px; font-weight:800;
+      }
+      .session-who{ font-size:13px; font-weight:600; color:var(--text-2); display:flex; align-items:center; gap:7px; white-space:nowrap; }
+      .session-who b{ color:var(--text); font-weight:800; }
+      .dot{ width:7px; height:7px; border-radius:50%; background:var(--green); flex:none; }
+      .dot.pulse{ animation:pulse 2s ease-in-out infinite; }
+      .dot.off{ background:var(--red); animation:none; }
+      @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(62,207,142,.45);} 55%{ box-shadow:0 0 0 5px rgba(62,207,142,0);} }
+      @media (prefers-reduced-motion: reduce){ .dot.pulse{ animation:none; } }
+      .btn-ghost{
+        background:transparent; border:1px solid var(--border); color:var(--text-2);
+        border-radius:999px; padding:0 15px; min-height:36px;
+        font-size:13px; font-weight:700;
+        display:inline-flex; align-items:center; gap:7px;
+      }
+      .btn-ghost:hover{ border-color:var(--accent); color:var(--text); }
+      .btn-ghost svg{ width:15px; height:15px; }
+
+      /* ---------- App shell ---------- */
+      .shell{ display:flex; align-items:flex-start; max-width:1280px; margin:0 auto; }
+      .sidebar{
+        width:238px; flex:none;
+        position:sticky; top:57px; height:calc(100vh - 57px);
+        background:var(--sidebar-bg);
+        border-right:1px solid var(--border-soft);
+        padding:22px 14px;
+        font-family:var(--sans);
+      }
+      .side-caption{
+        font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
+        color:var(--muted); padding:0 12px; margin-bottom:10px;
+      }
+      .side-nav{ display:flex; flex-direction:column; gap:4px; }
+      .nav-item{
+        display:flex; align-items:center; gap:11px;
+        width:100%; text-align:left;
+        background:transparent; border:0; border-radius:999px;
+        padding:10px 14px; min-height:42px;
+        font-size:14.5px; font-weight:600; color:var(--text-2);
+        transition:background .13s ease, color .13s ease;
+      }
+      .nav-item svg{ width:19px; height:19px; flex:none; }
+      .nav-item:hover{ background:var(--surface-3); color:var(--text); }
+      .nav-item.active{ background:var(--accent-dim); color:var(--accent); font-weight:800; }
+      .nav-badge{
+        margin-left:auto; flex:none;
+        background:var(--accent-btn); color:#fff;
+        font-size:11px; font-weight:800; line-height:1;
+        min-width:20px; height:20px; border-radius:999px;
+        display:inline-flex; align-items:center; justify-content:center; padding:0 6px;
+      }
+      .side-note{ margin-top:22px; padding:0 12px; font-family:var(--serif); font-size:12.5px; color:var(--muted); line-height:1.5; }
+      .main{ flex:1; min-width:0; padding:30px 32px 56px; }
+      .view{ display:none; flex-direction:column; gap:18px; max-width:900px; }
+      .view.active{ display:flex; }
+      .view-head h1{ font-size:27px; font-weight:800; letter-spacing:-.02em; margin:0 0 5px; color:var(--ink); }
+      .view-head p{ margin:0; font-size:15.5px; color:var(--text-2); max-width:620px; }
+
+      /* ---------- Cards ---------- */
+      .card{
+        background:var(--surface); border:1px solid var(--border-soft);
+        border-radius:var(--radius); padding:22px;
+      }
+      .card-head{ display:flex; align-items:center; gap:10px; margin-bottom:15px; flex-wrap:wrap; font-family:var(--sans); }
+      .card-head h2{ font-size:15.5px; font-weight:800; letter-spacing:-.01em; margin:0; }
+      .card-head .spacer{ margin-left:auto; }
+      .chip{
+        font-family:var(--sans);
+        font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+        padding:3px 9px; border-radius:999px; background:var(--grey-dim); color:var(--text-2);
+      }
+      .chip.live{ background:var(--accent-dim); color:var(--accent); display:inline-flex; align-items:center; gap:6px; }
+      .chip.live .dot{ background:var(--accent); width:6px; height:6px; }
+
+      /* ---------- Forms ---------- */
+      label.field-label{ display:block; font-family:var(--sans); font-size:12.5px; font-weight:700; color:var(--text-2); margin-bottom:7px; }
+      span.field-label{ display:block; font-family:var(--sans); font-size:12.5px; font-weight:700; color:var(--text-2); margin-bottom:7px; }
+      .link-row{ display:flex; gap:10px; }
+      .link-box{
+        flex:1; min-width:0; display:flex; align-items:center; gap:9px;
+        background:var(--surface); border:1px solid var(--border);
+        border-radius:10px; padding:0 13px; min-height:48px;
+        transition:border-color .15s ease;
+      }
+      .link-box:focus-within{ border-color:var(--accent); }
+      .link-box.error{ border-color:var(--red); }
+      .link-box svg{ width:17px; height:17px; flex:none; color:var(--muted); }
+      .link-box input{
+        flex:1; min-width:0; background:transparent; border:0; outline:0;
+        color:var(--text); font-family:var(--mono); font-size:13.5px; min-height:46px;
+      }
+      .link-box input::placeholder{ color:var(--muted); font-family:var(--sans); font-size:14px; }
+      .btn-primary{
+        background:var(--accent-btn); color:var(--accent-ink); border:0;
+        border-radius:999px; padding:0 24px; min-height:48px;
+        font-size:14.5px; font-weight:700;
+        display:inline-flex; align-items:center; gap:8px; flex:none;
+        transition:background .15s ease;
+      }
+      .btn-primary:hover{ background:var(--accent-btn-hover); }
+      .btn-primary:disabled{ background:var(--surface-3); color:var(--muted); cursor:not-allowed; }
+      .btn-primary svg{ width:17px; height:17px; }
+      .field-error{ display:none; margin-top:8px; font-family:var(--sans); font-size:12.5px; font-weight:600; color:var(--red); }
+      .field-error.show{ display:block; }
+      .opt-box{
+        background:var(--surface-2); border:1px solid var(--border-soft);
+        border-radius:10px; padding:14px 15px;
+      }
+      .opt-box .field-label{ margin-bottom:8px; }
+      .folder-row{ display:flex; align-items:center; gap:9px; }
+      .folder-row svg{ width:16px; height:16px; color:var(--muted); flex:none; }
+      .folder-row input{
+        flex:1; min-width:0; background:transparent; border:0; outline:0;
+        color:var(--text); font-family:var(--mono); font-size:13px; min-height:32px;
+      }
+      .opt-hint{ font-size:12.5px; color:var(--muted); margin-top:6px; }
+      .opt-hint .mono{ font-family:var(--mono); }
+      .workers-row{ display:flex; align-items:center; gap:12px; }
+      .stepper{ display:flex; align-items:center; gap:2px; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:2px; }
+      .stepper button{
+        width:34px; height:34px; border:0; border-radius:50%; background:transparent;
+        color:var(--text); font-size:17px; font-weight:700; line-height:1;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .stepper button:hover{ background:var(--surface-3); }
+      .stepper .wval{ min-width:30px; text-align:center; font-family:var(--mono); font-size:15px; font-weight:600; }
+      .workers-note{ font-family:var(--sans); font-size:12.5px; color:var(--text-2); font-weight:600; }
+      input[type="range"]{ flex:1; accent-color:var(--accent-btn); min-height:36px; }
+      .divider{ border-top:1px solid var(--border-soft); margin:18px 0 16px; }
+      .grid-fields{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+      .num-box{
+        background:var(--surface); border:1px solid var(--border);
+        border-radius:10px; padding:0 12px; display:flex; align-items:center;
+        transition:border-color .15s ease;
+      }
+      .num-box:focus-within{ border-color:var(--accent); }
+      .num-box input{
+        flex:1; min-width:0; background:transparent; border:0; outline:0;
+        color:var(--text); font-family:var(--mono); font-size:13.5px; min-height:44px;
+      }
+      textarea.batch{
+        width:100%; background:var(--surface); border:1px solid var(--border);
+        border-radius:10px; color:var(--text); font-family:var(--mono); font-size:12.5px;
+        padding:11px 13px; min-height:110px; resize:vertical; outline:0; line-height:1.6;
+      }
+      textarea.batch:focus{ border-color:var(--accent); }
+      textarea.batch::placeholder{ color:var(--muted); font-family:var(--sans); font-size:13.5px; }
+      .btn-row{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; align-items:center; font-family:var(--sans); }
+      .btn-row .btn-primary{ min-height:44px; }
+      .btn-row .btn-soft{ min-height:44px; }
+      .options-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+      select.sel{
+        width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text);
+        border-radius:10px; padding:0 12px; min-height:44px;
+        font-family:var(--sans); font-size:14px; font-weight:600; outline:0;
+      }
+      select.sel:focus{ border-color:var(--accent); }
+      .text-input{
+        width:100%; background:var(--surface); border:1px solid var(--border);
+        border-radius:10px; padding:0 12px; min-height:44px;
+        color:var(--text); font-family:var(--mono); font-size:13.5px; outline:0;
+      }
+      .text-input:focus{ border-color:var(--accent); }
+      .text-input::placeholder{ color:var(--muted); font-family:var(--sans); font-size:13.5px; }
+      .switch-row{ display:flex; align-items:center; gap:12px; font-family:var(--sans); }
+      .switch-row + .switch-row{ margin-top:14px; }
+      .switch{
+        position:relative; width:46px; height:26px; flex:none; border-radius:99px;
+        background:var(--surface-3); border:1px solid var(--border); padding:0;
+        transition:background .15s ease, border-color .15s ease;
+      }
+      .switch::after{
+        content:""; position:absolute; top:2px; left:2px; width:20px; height:20px;
+        border-radius:50%; background:var(--text-2);
+        transition:transform .15s ease, background .15s ease;
+      }
+      .switch[aria-checked="true"]{ background:var(--accent-btn); border-color:var(--accent-btn); }
+      .switch[aria-checked="true"]::after{ transform:translateX(20px); background:#fff; }
+      .switch-text{ min-width:0; }
+      .switch-text b{ display:block; font-size:13.5px; font-weight:700; line-height:1.25; }
+      .switch-text span{ font-size:12.5px; color:var(--muted); line-height:1.35; display:block; }
+      .speed-row{ display:flex; align-items:center; gap:12px; }
+      .speed-val{ font-family:var(--mono); font-size:13.5px; font-weight:600; }
+      .search-box{
+        display:flex; align-items:center; gap:8px;
+        background:var(--surface); border:1px solid var(--border);
+        border-radius:999px; padding:0 13px; min-height:38px;
+        transition:border-color .15s ease; font-family:var(--sans);
+      }
+      .search-box:focus-within{ border-color:var(--accent); }
+      .search-box svg{ width:15px; height:15px; color:var(--muted); flex:none; }
+      .search-box input{
+        background:transparent; border:0; outline:0; color:var(--text);
+        font-size:13.5px; min-height:36px; width:100%; min-width:0;
+      }
+      .search-box input::placeholder{ color:var(--muted); }
+
+      /* ---------- Live progress ---------- */
+      .live-file{ display:flex; align-items:flex-start; gap:13px; min-width:0; font-family:var(--sans); }
+      .file-ico{
+        width:44px; height:44px; border-radius:11px; flex:none;
+        background:var(--accent-dim); color:var(--accent);
+        display:flex; align-items:center; justify-content:center;
+      }
+      .file-ico svg{ width:22px; height:22px; }
+      .file-ico.green{ background:var(--green-dim); color:var(--green); }
+      .file-ico.amber{ background:var(--amber-dim); color:var(--amber); }
+      .file-ico.grey{ background:var(--grey-dim); color:var(--text-2); }
+      .live-file-main{ flex:1; min-width:0; }
+      .live-name{ font-size:16px; font-weight:800; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .live-src{ font-family:var(--mono); font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+      .live-pct{ font-size:40px; font-weight:800; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; flex:none; }
+      .live-pct small{ font-size:20px; color:var(--muted); font-weight:700; }
+      .bar{
+        height:10px; border-radius:99px; background:var(--surface-3);
+        overflow:hidden; margin-top:16px;
+      }
+      .bar > i{
+        display:block; height:100%; border-radius:99px; background:var(--accent-btn);
+        width:0%; transition:width .3s linear;
+      }
+      .bar > i.done{ background:var(--green); }
+      .bar > i.paused{ background:var(--amber); }
+      .stats{
+        display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:16px; font-family:var(--sans);
+      }
+      .stat{
+        background:var(--surface-2); border:1px solid var(--border-soft);
+        border-radius:10px; padding:11px 13px;
+      }
+      .stat .k{ font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:6px; }
+      .stat .k svg{ width:13px; height:13px; }
+      .stat .v{ font-size:16.5px; font-weight:800; margin-top:3px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+      .stat .v .unit{ font-size:12px; color:var(--muted); font-weight:700; }
+      .live-foot{
+        display:flex; align-items:center; gap:14px; margin-top:16px; flex-wrap:wrap; font-family:var(--sans);
+      }
+      .pieces{ font-family:var(--mono); font-size:12px; color:var(--text-2); }
+      .pieces b{ color:var(--text); font-weight:600; }
+      .live-actions{ margin-left:auto; display:flex; gap:8px; }
+      .btn-soft{
+        background:var(--surface); border:1px solid var(--border); color:var(--text);
+        border-radius:999px; padding:0 16px; min-height:38px;
+        font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:7px;
+      }
+      .btn-soft:hover{ border-color:var(--accent); }
+      .btn-soft svg{ width:15px; height:15px; }
+      .btn-soft.danger:hover{ border-color:var(--red); color:var(--red); }
+      .live-idle{ text-align:center; padding:18px 10px 8px; color:var(--muted); }
+      .live-idle .big{ font-family:var(--sans); font-size:15px; font-weight:700; color:var(--text-2); margin-bottom:4px; }
+      .live-idle p{ margin:0; font-size:14px; }
+
+      /* ---------- Speed graph ---------- */
+      .graph-block{
+        margin-top:16px; background:var(--surface-2); border:1px solid var(--border-soft);
+        border-radius:10px; padding:14px 16px 10px; font-family:var(--sans);
+      }
+      .graph-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+      .graph-head .gk{ font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+      .graph-now{ font-family:var(--mono); font-size:13px; font-weight:600; color:var(--accent); }
+      #graph{ width:100%; height:110px; display:block; }
+      .graph-axis{
+        display:flex; justify-content:space-between; gap:10px; margin-top:6px;
+        font-family:var(--mono); font-size:11px; color:var(--muted);
+      }
+
+      /* ---------- Queue / lists ---------- */
+      .queue-list{ display:flex; flex-direction:column; font-family:var(--sans); }
+      .qrow{
+        display:flex; align-items:center; gap:13px;
+        padding:13px 4px; border-top:1px solid var(--border-soft);
+        cursor:pointer; border-radius:8px;
+      }
+      .qrow:first-child{ border-top:0; }
+      .qrow:hover{ background:var(--row-hover); }
+      .qrow.selected{ background:var(--accent-dim); }
+      .qrow.selected:hover{ background:var(--accent-dim); }
+      .qmain{ flex:1; min-width:0; }
+      .qname{ font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .qmeta{ font-size:12px; color:var(--muted); font-family:var(--mono); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .qbar{ height:5px; border-radius:99px; background:var(--surface-3); overflow:hidden; margin-top:7px; max-width:340px; }
+      .qbar > i{ display:block; height:100%; background:var(--accent-btn); border-radius:99px; transition:width .3s linear; }
+      .qbar > i.done{ background:var(--green); }
+      .qbar > i.paused{ background:var(--amber); }
+      .qright{ text-align:right; flex:none; min-width:86px; }
+      .badge{
+        display:inline-flex; align-items:center; gap:5px;
+        font-size:11px; font-weight:800; letter-spacing:.03em; text-transform:uppercase;
+        padding:3px 9px; border-radius:999px;
+      }
+      .badge.downloading{ background:var(--accent-dim); color:var(--accent); }
+      .badge.queued{ background:var(--grey-dim); color:var(--text-2); }
+      .badge.paused{ background:var(--amber-dim); color:var(--amber); }
+      .badge.completed{ background:var(--green-dim); color:var(--green); }
+      .badge.failed{ background:var(--red-dim); color:var(--red); }
+      .badge.cancelled{ background:var(--grey-dim); color:var(--muted); }
+      .badge.skipped{ background:var(--grey-dim); color:var(--muted); }
+      .qspeed{ font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-top:4px; }
+      .qactions{ display:flex; gap:4px; flex:none; align-items:center; }
+      .icon-btn{
+        width:38px; height:38px; border-radius:50%; border:1px solid transparent;
+        background:transparent; color:var(--text-2);
+        display:flex; align-items:center; justify-content:center;
+      }
+      .icon-btn:hover{ background:var(--surface-2); border-color:var(--border); color:var(--text); }
+      .icon-btn svg{ width:16px; height:16px; }
+      .empty-queue{ text-align:center; padding:26px 12px; color:var(--muted); font-size:14px; }
+      .empty-queue .big{ font-family:var(--sans); color:var(--text-2); font-weight:700; font-size:14.5px; margin-bottom:3px; }
+      .btn-mini{
+        background:var(--surface); border:1px solid var(--border); color:var(--text);
+        border-radius:999px; padding:0 13px; min-height:34px;
+        font-size:12px; font-weight:700; white-space:nowrap; font-family:var(--sans);
+      }
+      .btn-mini:hover{ border-color:var(--accent); }
+      .foot-note{
+        text-align:center; color:var(--muted); font-size:13px;
+        padding:2px 10px 0;
+      }
+      .foot-note .mono{ font-family:var(--mono); }
+
+      /* ---------- Channels ---------- */
+      .chan-row{
+        display:flex; align-items:center; gap:12px;
+        padding:11px 6px; border-top:1px solid var(--border-soft);
+        cursor:pointer; border-radius:8px; font-family:var(--sans);
+      }
+      .chan-row:first-child{ border-top:0; }
+      .chan-row:hover{ background:var(--row-hover); }
+      .chan-row.active{ background:var(--accent-dim); }
+      .chan-cat-head{
+        display:flex; align-items:center; gap:9px;
+        font-family:var(--sans); font-size:12px; font-weight:800;
+        letter-spacing:.06em; text-transform:uppercase; color:var(--muted);
+        padding:18px 6px 3px;
+      }
+      .chan-cat-head:first-child{ padding-top:6px; }
+      .demo-note{
+        background:var(--amber-dim); color:var(--amber);
+        border-radius:10px; padding:11px 14px; margin-bottom:12px;
+        font-family:var(--sans); font-size:13px; font-weight:700; line-height:1.45;
+      }
+      .chan-ava{
+        width:40px; height:40px; border-radius:50%; flex:none;
+        background:var(--accent-btn); color:#fff;
+        display:flex; align-items:center; justify-content:center;
+        font-size:16px; font-weight:800;
+      }
+      .chan-main{ flex:1; min-width:0; }
+      .chan-title{ font-size:14.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .chan-meta{ font-size:12px; color:var(--muted); font-family:var(--mono); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .chan-detail-head{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; font-family:var(--sans); }
+      .chan-detail-head .spacer{ margin-left:auto; }
+      .chan-detail-head .search-box{ min-width:230px; }
+      .file-row{
+        display:flex; align-items:center; gap:11px;
+        padding:10px 6px; border-top:1px solid var(--border-soft);
+        cursor:pointer; border-radius:8px; font-family:var(--sans);
+      }
+      .file-row:hover{ background:var(--row-hover); }
+      .file-row input[type="checkbox"]{ width:19px; height:19px; accent-color:var(--accent-btn); flex:none; cursor:pointer; margin:0; }
+      .preview{
+        margin-top:16px; background:var(--surface-2); border:1px solid var(--border-soft);
+        border-radius:10px; padding:16px; font-family:var(--sans);
+      }
+      .preview-head{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+      .preview-head b{ font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--text-2); }
+      .preview-head .spacer{ margin-left:auto; }
+      .preview-name{ font-size:16.5px; font-weight:800; letter-spacing:-.01em; word-break:break-all; }
+      .preview-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px; }
+      .preview-grid > div{ background:var(--surface); border:1px solid var(--border-soft); border-radius:9px; padding:9px 11px; }
+      .preview-grid span{ display:block; font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+      .preview-grid b{ font-size:13.5px; font-weight:700; }
+      .preview-msg{ margin:12px 0 0; font-family:var(--serif); font-size:14px; color:var(--text-2); font-style:italic; }
+
+      /* ---------- Settings ---------- */
+      .account-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-family:var(--sans); }
+      .account-row .spacer{ margin-left:auto; }
+      .account-who{ line-height:1.25; }
+      .account-who b{ font-size:15px; font-weight:800; display:block; }
+      .account-who span{ font-size:12.5px; color:var(--muted); font-weight:600; display:flex; align-items:center; gap:6px; }
+      .clip-row{
+        display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+        font-family:var(--sans);
+      }
+      .clip-row .spacer{ margin-left:auto; }
+
+      /* ---------- Toast & drop ---------- */
+      .toast{
+        position:fixed; left:50%; bottom:22px; transform:translate(-50%,80px);
+        opacity:0; visibility:hidden; pointer-events:none;
+        background:var(--surface); border:1px solid var(--border); color:var(--text);
+        border-radius:999px; padding:11px 20px; font-family:var(--sans); font-size:13.5px; font-weight:700;
+        display:flex; align-items:center; gap:10px; z-index:50;
+        transition:transform .3s ease, opacity .3s ease, visibility .3s ease; max-width:calc(100vw - 32px);
+        box-shadow:var(--toast-shadow);
+      }
+      .toast.show{ transform:translate(-50%,0); opacity:1; visibility:visible; }
+      .toast svg{ width:17px; height:17px; color:var(--green); flex:none; }
+      .drop-zone{
+        margin-top:14px; border:1.5px dashed var(--border); border-radius:10px;
+        padding:16px; text-align:center; color:var(--muted);
+        font-size:13.5px;
+      }
+      .drop-zone b{ font-family:var(--sans); color:var(--text-2); display:block; font-size:13.5px; margin-bottom:2px; }
+      #dropOverlay{
+        position:fixed; inset:0; z-index:60; display:none;
+        background:rgba(10,10,14,.55); align-items:center; justify-content:center; padding:20px;
+      }
+      #dropOverlay.show{ display:flex; }
+      #dropOverlay .dz-in{
+        border:2px dashed var(--accent); border-radius:18px; padding:36px 44px;
+        background:var(--surface); color:var(--text); text-align:center;
+        font-family:var(--sans); font-size:17px; font-weight:800; max-width:420px;
+      }
+      #dropOverlay .dz-in span{ display:block; font-family:var(--serif); font-size:13.5px; font-weight:400; color:var(--muted); margin-top:6px; }
+
+      /* ---------- First-time setup wizard ---------- */
+      #wizard[hidden]{ display:none; }
+      #appShell[hidden]{ display:none; }
+      .wizard-wrap{
+        min-height:100vh; display:flex; align-items:flex-start; justify-content:center;
+        padding:44px 16px 64px; background:var(--bg);
+      }
+      .wizard-card{
+        width:100%; max-width:580px;
+        background:var(--surface); border:1px solid var(--border-soft);
+        border-radius:18px; padding:28px 30px 30px;
+      }
+      .wizard-brand{ display:flex; align-items:center; gap:11px; margin-bottom:24px; }
+      .wizard-checking{ font-family:var(--sans); font-size:14px; color:var(--muted); padding:6px 0 2px; }
+      .server-notice{
+        background:var(--amber-dim); border-radius:12px;
+        padding:16px 18px; margin-bottom:24px; font-family:var(--sans);
+      }
+      .server-notice-title{ display:flex; align-items:center; gap:8px; font-size:14.5px; font-weight:800; color:var(--amber); margin-bottom:6px; }
+      .server-notice-title svg{ width:17px; height:17px; flex:none; }
+      .server-notice p{ margin:0; font-family:var(--serif); font-size:14px; color:var(--text-2); line-height:1.5; }
+      .server-cmd{
+        background:var(--surface); border:1px solid var(--border-soft); border-radius:9px;
+        padding:10px 13px; margin-top:11px;
+        font-family:var(--mono); font-size:14px; color:var(--text);
+      }
+      .server-notice .btn-row{ margin-top:14px; }
+      .server-notice .opt-hint{ font-family:var(--sans); margin-top:12px; }
+      .steps{
+        list-style:none; display:flex; margin:0 0 26px; padding:0; font-family:var(--sans);
+      }
+      .step{
+        flex:1; display:flex; flex-direction:column; align-items:center; gap:7px;
+        text-align:center; position:relative; min-width:0;
+      }
+      .step::before{
+        content:""; position:absolute; top:15px; left:calc(-50% + 17px); right:calc(50% + 17px);
+        height:2px; background:var(--border); border-radius:2px;
+      }
+      .step:first-child::before{ display:none; }
+      .step.done::before{ background:var(--green); }
+      .step.current::before{ background:var(--green); }
+      .step-dot{
+        width:30px; height:30px; border-radius:50%; flex:none;
+        background:var(--surface-2); border:1px solid var(--border); color:var(--muted);
+        font-size:13px; font-weight:800;
+        display:flex; align-items:center; justify-content:center;
+        position:relative; z-index:1;
+      }
+      .step-dot svg{ width:14px; height:14px; }
+      .step.current .step-dot{ background:var(--accent-btn); border-color:var(--accent-btn); color:#fff; }
+      .step.done .step-dot{ background:var(--green-dim); border-color:var(--green); color:var(--green); }
+      .step-label{ font-size:11.5px; font-weight:700; color:var(--muted); line-height:1.25; }
+      .step.current .step-label{ color:var(--text); }
+      .step.done .step-label{ color:var(--text-2); }
+      .wiz-title{ font-size:21px; font-weight:800; letter-spacing:-.02em; margin:0 0 8px; color:var(--ink); }
+      .wiz-text{ margin:0 0 14px; font-size:15px; color:var(--text-2); }
+      .wiz-text .mono, .howto .mono{ font-family:var(--mono); font-size:.92em; }
+      .howto{ margin:0 0 20px; padding-left:22px; font-size:14.5px; color:var(--text-2); }
+      .howto li{ margin-bottom:5px; }
+      .mono-input{ font-family:var(--mono); }
+      .code-input{ font-family:var(--mono); font-size:17px; letter-spacing:.14em; }
+      .privacy-note{
+        display:flex; gap:8px; margin:16px 0 0;
+        font-family:var(--sans); font-size:12.5px; color:var(--muted); line-height:1.45;
+      }
+      .privacy-note svg{ width:15px; height:15px; flex:none; margin-top:1px; }
+      .btn-link{
+        background:none; border:0; color:var(--accent);
+        font-size:13.5px; font-weight:700; padding:0 8px; min-height:44px;
+        font-family:var(--sans); cursor:pointer;
+      }
+      .btn-link:hover{ text-decoration:underline; }
+      .wiz-back{ margin:8px 0 0; }
+      .wiz-back .btn-link{ padding-left:0; }
+      .done-badge{
+        width:54px; height:54px; border-radius:50%; margin-bottom:16px;
+        background:var(--green-dim); color:var(--green);
+        display:flex; align-items:center; justify-content:center;
+      }
+      .done-badge svg{ width:26px; height:26px; }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width:900px){
+        .main{ padding:24px 20px 48px; }
+        .sidebar{ width:210px; }
+      }
+      @media (max-width:760px){
+        .shell{ display:block; }
+        .sidebar{
+          position:fixed; left:0; right:0; bottom:0; top:auto;
+          width:auto; height:auto; z-index:45;
+          border-right:0; border-top:1px solid var(--border);
+          padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+          background:var(--topbar-bg); backdrop-filter:blur(12px);
+        }
+        .side-caption, .side-note{ display:none; }
+        .side-nav{ flex-direction:row; gap:2px; }
+        .nav-item{
+          flex:1; flex-direction:column; justify-content:center; gap:3px;
+          padding:7px 2px; min-height:52px; font-size:10.5px; font-weight:700;
+          position:relative;
+        }
+        .nav-item svg{ width:21px; height:21px; }
+        .nav-badge{ position:absolute; top:3px; right:calc(50% - 24px); margin:0; min-width:17px; height:17px; font-size:10px; }
+        .main{ padding:20px 14px 118px; }
+        .view{ max-width:none; }
+        .card{ padding:17px; }
+        .topbar-in{ padding:10px 14px; gap:10px; }
+        .top-search{ order:3; flex-basis:100%; max-width:none; }
+        .brand-sub{ display:none; }
+        .session-who{ font-size:12.5px; }
+        .link-row{ flex-direction:column; }
+        .link-row .btn-primary{ justify-content:center; width:100%; }
+        .options-grid{ grid-template-columns:1fr; }
+        .stats{ grid-template-columns:1fr 1fr; }
+        .live-pct{ font-size:32px; }
+        .live-actions{ margin-left:0; width:100%; }
+        .live-actions .btn-soft{ flex:1; justify-content:center; }
+        .qright{ min-width:0; }
+        .qspeed{ display:none; }
+        .grid-fields{ gap:8px; }
+        .preview-grid{ grid-template-columns:1fr 1fr; }
+        .chan-detail-head .search-box{ flex:1; min-width:0; }
+        .clip-row .btn-soft{ width:100%; justify-content:center; }
+        .toast{ bottom:92px; }
+        .wizard-wrap{ padding:24px 12px 48px; }
+        .wizard-card{ padding:21px 18px 23px; }
+        .step-label{ font-size:10.5px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ============ FIRST-TIME SETUP WIZARD ============ -->
+    <div class="wizard-wrap" id="wizard">
+      <div class="wizard-card">
+        <div class="wizard-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M21.9 4.6 18.8 19c-.2 1-.8 1.5-1.7 1.5-.7 0-1.2-.3-1.9-.8l-2.6-2.1-1.3 1.2c-.5.5-.9.7-1.6.7l.5-6.9L18.7 5.2c.3-.3-.1-.4-.5-.2L7.4 10.2 3.3 8.9c-1-.3-1-1-.2-1.4l16-4.5c.9-.3 2.9-.4 2.8 1.6Z" fill="#ffffff"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">Teleflow</div>
+            <div class="brand-sub">First-time setup</div>
+          </div>
+        </div>
+
+        <p class="wizard-checking" id="wizardChecking">Checking for a saved Telegram session on this machine…</p>
+
+        <div id="wizardMain" hidden>
+          <div class="server-notice" id="serverNotice" hidden>
+            <div class="server-notice-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+              The Teleflow server isn't running
+            </div>
+            <p>This setup talks to the Teleflow server on this machine to sign you in to Telegram, and it isn't answering right now. Start it in a terminal, then retry:</p>
+            <div class="server-cmd">teleflow serve</div>
+            <div class="btn-row">
+              <button class="btn-primary" id="serverRetryBtn" type="button" style="min-height:42px;">Retry connection</button>
+              <button class="btn-soft" id="demoBtn" type="button">Continue to the demo interface</button>
+            </div>
+            <p class="opt-hint">The demo interface shows how Teleflow works, but its downloads are simulated — real sign-in needs the server.</p>
+          </div>
+
+          <ol class="steps" id="wizardSteps">
+            <li class="step current" data-step="1" aria-current="step"><span class="step-dot">1</span><span class="step-label">API credentials</span></li>
+            <li class="step" data-step="2"><span class="step-dot">2</span><span class="step-label">Phone</span></li>
+            <li class="step" data-step="3"><span class="step-dot">3</span><span class="step-label">Code</span></li>
+            <li class="step" data-step="4"><span class="step-dot">4</span><span class="step-label">Done</span></li>
+          </ol>
+
+          <section class="wiz-panel" id="wizStep1" aria-labelledby="wizTitle1">
+            <h2 class="wiz-title" id="wizTitle1">Connect your Telegram account</h2>
+            <p class="wiz-text">Teleflow connects to Telegram as <b>your own app</b> — not through a bot — so Telegram requires an <span class="mono">api_id</span> and an <span class="mono">api_hash</span> from every user. Getting them takes about a minute:</p>
+            <ol class="howto">
+              <li>Open <a href="https://my.telegram.org" target="_blank" rel="noopener">my.telegram.org</a> in a new tab.</li>
+              <li>Log in with your Telegram account.</li>
+              <li>Open <b>API development tools</b>.</li>
+              <li>Create a new application — any name and platform will do.</li>
+              <li>Copy the <span class="mono">api_id</span> and <span class="mono">api_hash</span> it shows you into the fields below.</li>
+            </ol>
+            <label class="field-label" for="wizApiId">api_id</label>
+            <input class="text-input mono-input" id="wizApiId" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Numbers only — e.g. 1234567" aria-describedby="wizApiError" />
+            <label class="field-label" for="wizApiHash" style="margin-top:14px;">api_hash</label>
+            <input class="text-input mono-input" id="wizApiHash" type="text" autocomplete="off" spellcheck="false" placeholder="The long string shown next to your api_id" aria-describedby="wizApiError" />
+            <p class="field-error" id="wizApiError" role="alert"></p>
+            <p class="privacy-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Your api_id and api_hash are stored only on your own machine, in the Teleflow server's local config — they are never sent anywhere else.</span>
+            </p>
+            <div class="btn-row">
+              <button class="btn-primary" id="wizApiBtn" type="button">Save and continue</button>
+            </div>
+          </section>
+
+          <section class="wiz-panel" id="wizStep2" aria-labelledby="wizTitle2" hidden>
+            <h2 class="wiz-title" id="wizTitle2">Your phone number</h2>
+            <p class="wiz-text">Telegram will send a login code for this number — it arrives in the Telegram app on your phone, or by SMS.</p>
+            <label class="field-label" for="wizPhone">Phone number — international format</label>
+            <input class="text-input" id="wizPhone" type="tel" inputmode="tel" autocomplete="tel" spellcheck="false" placeholder="+91 98765 43210" aria-describedby="wizPhoneError" />
+            <p class="field-error" id="wizPhoneError" role="alert"></p>
+            <div class="btn-row">
+              <button class="btn-primary" id="wizPhoneBtn" type="button">Send code</button>
+              <button class="btn-link" id="wizPhoneBack" type="button">Back to API credentials</button>
+            </div>
+          </section>
+
+          <section class="wiz-panel" id="wizStep3" aria-labelledby="wizTitle3" hidden>
+            <h2 class="wiz-title" id="wizTitle3">Enter the code</h2>
+            <p class="wiz-text">Telegram sent a login code to <b id="wizCodePhone">your number</b>. Type it below — codes expire after a few minutes.</p>
+            <label class="field-label" for="wizCode">Login code</label>
+            <input class="text-input code-input" id="wizCode" type="text" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" placeholder="12345" aria-describedby="wizCodeError" />
+            <p class="field-error" id="wizCodeError" role="alert"></p>
+            <div class="btn-row">
+              <button class="btn-primary" id="wizCodeBtn" type="button">Verify</button>
+              <button class="btn-soft" id="wizResendBtn" type="button">Resend code</button>
+            </div>
+            <p class="wiz-back"><button class="btn-link" id="wizDiffNum" type="button">Use a different number</button></p>
+          </section>
+
+          <section class="wiz-panel" id="wizStep2fa" aria-labelledby="wizTitle2fa" hidden>
+            <h2 class="wiz-title" id="wizTitle2fa">Two-step verification</h2>
+            <p class="wiz-text">Your Telegram account has two-step verification turned on. Enter your Telegram password to finish signing in.</p>
+            <label class="field-label" for="wizPass">Telegram password</label>
+            <input class="text-input" id="wizPass" type="password" autocomplete="current-password" spellcheck="false" placeholder="Your two-step verification password" aria-describedby="wizPassError" />
+            <p class="field-error" id="wizPassError" role="alert"></p>
+            <div class="btn-row">
+              <button class="btn-primary" id="wizPassBtn" type="button">Continue</button>
+              <button class="btn-link" id="wizPassBack" type="button">Back to the code</button>
+            </div>
+          </section>
+
+          <section class="wiz-panel" id="wizDone" aria-labelledby="wizTitleDone" hidden>
+            <div class="done-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h2 class="wiz-title" id="wizTitleDone">You're in — welcome to Teleflow</h2>
+            <p class="wiz-text">Your Telegram session is saved on this machine, so you won't have to do this again. Head to Downloads and paste a message link whenever you're ready.</p>
+            <div class="btn-row">
+              <button class="btn-primary" id="wizStartBtn" type="button">Start downloading</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div id="appShell" hidden>
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M21.9 4.6 18.8 19c-.2 1-.8 1.5-1.7 1.5-.7 0-1.2-.3-1.9-.8l-2.6-2.1-1.3 1.2c-.5.5-.9.7-1.6.7l.5-6.9L18.7 5.2c.3-.3-.1-.4-.5-.2L7.4 10.2 3.3 8.9c-1-.3-1-1-.2-1.4l16-4.5c.9-.3 2.9-.4 2.8 1.6Z" fill="#ffffff"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">Teleflow</div>
+            <div class="brand-sub">Telegram File Downloader</div>
+          </div>
+        </div>
+        <div class="search-box top-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="globalSearch" type="search" placeholder="Search downloads" aria-label="Search downloads by file name" />
+        </div>
+        <div class="topbar-right">
+          <button class="btn-ghost" id="themeBtn" type="button" aria-label="Switch to dark mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span id="themeBtnLabel">Dark</span>
+          </button>
+          <div class="session" id="sessionPill">
+            <div class="avatar" aria-hidden="true">U</div>
+            <div class="session-who">
+              <b id="sessionName">Uday</b>
+              <span aria-hidden="true">·</span>
+              <span class="dot pulse" id="sessionDot"></span>
+              <span id="sessionState">Logged in</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="side-caption">Sections</div>
+        <nav class="side-nav" aria-label="Teleflow sections">
+          <button class="nav-item active" type="button" data-view="downloads" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            <span>Downloads</span>
+            <span class="nav-badge" id="navDlBadge" hidden>0</span>
+          </button>
+          <button class="nav-item" type="button" data-view="channels">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1a10 10 0 0 1 0-14.2"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+            <span>Channels</span>
+          </button>
+          <button class="nav-item" type="button" data-view="batch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/></svg>
+            <span>Batch</span>
+          </button>
+          <button class="nav-item" type="button" data-view="history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            <span>History</span>
+          </button>
+          <button class="nav-item" type="button" data-view="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg>
+            <span>Settings</span>
+          </button>
+        </nav>
+        <p class="side-note">Downloads run on the tgdl engine — 1 MB pieces in parallel, resumed from .part state after a crash.</p>
+      </aside>
+
+      <main class="main">
+
+        <!-- ============ DOWNLOADS ============ -->
+        <section class="view active" id="view-downloads" aria-labelledby="viewTitle-downloads">
+          <div class="view-head">
+            <h1 id="viewTitle-downloads">Downloads</h1>
+            <p>Paste a Telegram message link to start a download, watch it progress live, and manage everything waiting in the queue.</p>
+          </div>
+
+          <section class="card" aria-labelledby="newDlTitle">
+            <div class="card-head">
+              <h2 id="newDlTitle">New download</h2>
+              <span class="spacer"></span>
+              <span class="chip">MTProto · not Bot API</span>
+            </div>
+
+            <label class="field-label" for="linkInput">Telegram message link</label>
+            <div class="link-row">
+              <div class="link-box" id="linkBox">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <input id="linkInput" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                  placeholder="Paste a link — https://t.me/channel/1234" aria-describedby="linkError" />
+              </div>
+              <button class="btn-primary" id="downloadBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                Download
+              </button>
+            </div>
+            <p class="field-error" id="linkError" role="alert"></p>
+
+            <div class="drop-zone" id="dropZone">
+              <b>Drop links or a .txt file anywhere on this page</b>
+              Drag message links — or a text file with one link per line — onto the page and they queue up straight away.
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="liveTitle">
+            <div class="card-head">
+              <h2 id="liveTitle">Live progress</h2>
+              <span class="spacer"></span>
+              <span class="chip live" id="liveChip"><span class="dot"></span>Live</span>
+            </div>
+
+            <div id="liveBody">
+              <div class="live-file">
+                <div class="file-ico" id="liveIco">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13 5 3-5 3v-6Z"/></svg>
+                </div>
+                <div class="live-file-main">
+                  <div class="live-name" id="liveName">—</div>
+                  <div class="live-src" id="liveSrc">—</div>
+                </div>
+                <div class="live-pct" id="livePct">0<small>%</small></div>
+              </div>
+
+              <div class="bar" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="liveBarWrap"><i id="liveBar"></i></div>
+
+              <div class="stats">
+                <div class="stat">
+                  <div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Downloaded</div>
+                  <div class="v" id="statDone">0 MB</div>
+                </div>
+                <div class="stat">
+                  <div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Total size</div>
+                  <div class="v" id="statTotal">0 MB</div>
+                </div>
+                <div class="stat">
+                  <div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>Speed</div>
+                  <div class="v" id="statSpeed">0 MB/s</div>
+                </div>
+                <div class="stat">
+                  <div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>ETA</div>
+                  <div class="v" id="statEta">—</div>
+                </div>
+              </div>
+
+              <div class="graph-block">
+                <div class="graph-head"><span class="gk">Speed over time — last 15 seconds</span><span class="graph-now" id="graphNow">0 MB/s</span></div>
+                <canvas id="graph" width="880" height="220" aria-hidden="true"></canvas>
+                <div class="graph-axis"><span>0 MB/s</span><span id="graphPeak">Peak —</span><span>now</span></div>
+              </div>
+
+              <div class="live-foot">
+                <span class="pieces" id="livePieces">Pieces <b>0 / 0</b> · 1 MB each</span>
+                <div class="live-actions">
+                  <button class="btn-soft" id="pauseBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="4" width="4.5" height="16" rx="1"/><rect x="14.5" y="4" width="4.5" height="16" rx="1"/></svg>
+                    <span id="pauseBtnLabel">Pause</span>
+                  </button>
+                  <button class="btn-soft danger" id="cancelBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="live-idle" id="liveIdle" hidden>
+              <div class="big">Nothing downloading right now</div>
+              <p>Paste a message link above, or resume a paused download from the queue below.</p>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="queueTitle">
+            <div class="card-head">
+              <h2 id="queueTitle">Queue</h2>
+              <span class="chip" id="queueCount">0 files</span>
+              <span class="chip" title="The queue below is a demo running in this page">Demo queue</span>
+              <span class="spacer"></span>
+              <button class="btn-ghost" id="clearBtn" type="button">Clear completed</button>
+            </div>
+            <div class="queue-list" id="queueList"></div>
+            <div class="empty-queue" id="queueEmpty" hidden>
+              <div class="big" id="queueEmptyBig">Queue is empty</div>
+              <span id="queueEmptySub">Downloads you start will appear here with their status.</span>
+            </div>
+          </section>
+
+          <p class="foot-note">tgdl engine: 1 MB pieces in parallel · resume from <span class="mono">.part</span> state after a crash · per-piece retry with backoff · FloodWait honoured to the second.</p>
+        </section>
+
+        <!-- ============ CHANNELS ============ -->
+        <section class="view" id="view-channels" aria-labelledby="viewTitle-channels">
+          <div class="view-head">
+            <h1 id="viewTitle-channels">Channels</h1>
+            <p>Every chat and channel from your Telegram account — channels, supergroups, groups, chats, bots and Saved Messages — loaded live from the Teleflow server on this machine. Pick a dialog to browse its files, or pull a whole message range in one go.</p>
+          </div>
+
+          <section class="card" aria-labelledby="chanBrowseTitle">
+            <div class="card-head">
+              <h2 id="chanBrowseTitle">All chats &amp; channels</h2>
+              <span class="spacer"></span>
+              <span class="chip" id="chanCountChip">0 dialogs</span>
+              <span class="chip" id="chanModeChip">Teleflow server</span>
+            </div>
+            <div class="search-box" style="margin-bottom:8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="dlgSearch" type="search" placeholder="Search channels, groups and chats by name" aria-label="Search channels, groups and chats by name or username" />
+            </div>
+            <div class="server-notice" id="chanServerNotice" style="margin-bottom:14px;" hidden>
+              <div class="server-notice-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                The Teleflow server isn't running
+              </div>
+              <p>Your real Telegram dialogs load from the Teleflow server on this machine, and it isn't answering right now. Start it in a terminal, then retry:</p>
+              <div class="server-cmd">teleflow serve</div>
+              <div class="btn-row">
+                <button class="btn-primary" id="chanRetryBtn" type="button" style="min-height:42px;">Retry connection</button>
+              </div>
+            </div>
+            <div class="demo-note" id="chanDemoNote" hidden>Demo data — the dialogs below are sample channels, not your Telegram account. Start the Teleflow server to see your real chats and channels.</div>
+            <div class="empty-queue" id="chanLoading" hidden>Loading your chats and channels…</div>
+            <div id="chanList"></div>
+
+            <div id="chanDetail" hidden>
+              <div class="divider"></div>
+              <div class="chan-detail-head">
+                <div style="min-width:0;">
+                  <div class="chan-title" id="chanDetailName">—</div>
+                  <div class="chan-meta" id="chanDetailMeta">—</div>
+                </div>
+                <span class="spacer"></span>
+                <div class="search-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="chanSearch" type="search" placeholder="Search files by name or type" aria-label="Search files in this channel" />
+                </div>
+              </div>
+              <div id="chanFiles"></div>
+              <div class="btn-row">
+                <button class="btn-primary" id="chanDlBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                  Download selected
+                </button>
+                <span class="opt-hint" id="chanSelCount" style="margin-top:0;">Nothing selected</span>
+              </div>
+            </div>
+
+            <div class="preview" id="previewPanel" hidden>
+              <div class="preview-head">
+                <b>File preview</b>
+                <span class="spacer"></span>
+                <button class="icon-btn" id="previewClose" type="button" title="Close preview" aria-label="Close preview">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+              <div class="preview-name" id="pvName">—</div>
+              <div class="preview-grid">
+                <div><span>Size</span><b id="pvSize">—</b></div>
+                <div><span>Type</span><b id="pvType">—</b></div>
+                <div><span>Date</span><b id="pvDate">—</b></div>
+                <div><span>From</span><b id="pvChan">—</b></div>
+              </div>
+              <p class="preview-msg" id="pvMsg"></p>
+              <div class="btn-row">
+                <button class="btn-primary" id="pvDownload" type="button" style="min-height:44px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                  Download this file
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="chanRangeTitle">
+            <div class="card-head">
+              <h2 id="chanRangeTitle">Download a channel range</h2>
+              <span class="spacer"></span>
+              <span class="chip">Message range</span>
+            </div>
+            <label class="field-label" for="chanInput">Channel — username, t.me link or id</label>
+            <div class="link-box" id="chanBox">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+              <input id="chanInput" type="text" autocomplete="off" spellcheck="false"
+                placeholder="@channel, https://t.me/channel or -1001234567890" aria-describedby="chanError" />
+            </div>
+            <p class="field-error" id="chanError" role="alert"></p>
+            <div class="grid-fields">
+              <div>
+                <label class="field-label" for="fromInput">From message id</label>
+                <div class="num-box"><input id="fromInput" type="number" min="1" step="1" value="1" /></div>
+              </div>
+              <div>
+                <label class="field-label" for="toInput">To message id</label>
+                <div class="num-box"><input id="toInput" type="number" min="1" step="1" value="40" /></div>
+              </div>
+              <div>
+                <label class="field-label" for="limitInput">Limit</label>
+                <div class="num-box"><input id="limitInput" type="number" min="1" step="1" value="12" /></div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn-primary" id="chanBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                Download channel
+              </button>
+              <span class="opt-hint" style="margin-top:0;">Scans the range, keeps files that pass the Batch filters, and queues them in order.</span>
+            </div>
+          </section>
+        </section>
+
+        <!-- ============ BATCH ============ -->
+        <section class="view" id="view-batch" aria-labelledby="viewTitle-batch">
+          <div class="view-head">
+            <h1 id="viewTitle-batch">Batch</h1>
+            <p>Queue many downloads at once — a list of message links, or a whole filtered run. Everything you start here lands in the Downloads queue.</p>
+          </div>
+
+          <section class="card" aria-labelledby="batchTitle">
+            <div class="card-head">
+              <h2 id="batchTitle">Batch list</h2>
+              <span class="spacer"></span>
+              <span class="chip">Link lists</span>
+            </div>
+            <label class="field-label" for="batchInput">Message links — one per line</label>
+            <textarea class="batch" id="batchInput" spellcheck="false"
+              placeholder="https://t.me/channel/101&#10;https://t.me/channel/102&#10;https://t.me/other_channel/55"></textarea>
+            <div class="btn-row">
+              <button class="btn-primary" id="batchBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                Start batch
+              </button>
+              <label class="btn-soft" for="batchFile" style="cursor:pointer;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+                Load .txt file
+              </label>
+              <input type="file" id="batchFile" accept=".txt,text/plain" hidden />
+              <span class="opt-hint" id="batchCount" style="margin-top:0;"></span>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="optsTitle">
+            <div class="card-head">
+              <h2 id="optsTitle">Filters &amp; options</h2>
+              <span class="spacer"></span>
+              <span class="chip">Apply to channel &amp; batch runs</span>
+            </div>
+            <div class="options-grid">
+              <div class="opt-box">
+                <label class="field-label" for="typeFilter">Filter — file type</label>
+                <select class="sel" id="typeFilter">
+                  <option value="all" selected>All types</option>
+                  <option value="video">Video</option>
+                  <option value="audio">Audio</option>
+                  <option value="photo">Photo</option>
+                  <option value="document">Document</option>
+                </select>
+                <label class="field-label" for="patternInput" style="margin-top:12px;">Match pattern</label>
+                <input class="text-input" id="patternInput" type="text" spellcheck="false" placeholder="*.pdf — empty matches everything" />
+                <p class="opt-hint">Wildcard match on the file name: <span class="mono">*</span> stands for anything, e.g. <span class="mono">*.mp4</span> or <span class="mono">lecture_*</span>.</p>
+              </div>
+              <div class="opt-box">
+                <label class="field-label" for="organiseSel">Auto-organise into folders</label>
+                <select class="sel" id="organiseSel">
+                  <option value="none" selected>None — output folder</option>
+                  <option value="channel">By channel</option>
+                  <option value="date">By date</option>
+                  <option value="type">By type</option>
+                </select>
+                <p class="opt-hint" id="organiseHint">Files land directly in the output folder.</p>
+              </div>
+              <div class="opt-box">
+                <div class="switch-row">
+                  <button class="switch" id="skipSwitch" type="button" role="switch" aria-checked="true" aria-label="Skip already-downloaded files"></button>
+                  <div class="switch-text"><b>Skip duplicates</b><span>Skip already-downloaded files</span></div>
+                </div>
+                <div class="switch-row">
+                  <button class="switch" id="forceSwitch" type="button" role="switch" aria-checked="false" aria-label="Force re-download of skipped files"></button>
+                  <div class="switch-text"><b>Force re-download</b><span>Fetch files again even when they are already on disk — overrides skip duplicates</span></div>
+                </div>
+                <div class="switch-row">
+                  <button class="switch" id="capSwitch" type="button" role="switch" aria-checked="false" aria-label="Save captions as text files"></button>
+                  <div class="switch-text"><b>Save captions</b><span>Save each message's caption as a .txt next to the file</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ============ HISTORY ============ -->
+        <section class="view" id="view-history" aria-labelledby="viewTitle-history">
+          <div class="view-head">
+            <h1 id="viewTitle-history">History</h1>
+            <p>Everything that has finished downloading. Re-download a file or jump to the folder it landed in.</p>
+          </div>
+
+          <section class="card" aria-labelledby="histTitle">
+            <div class="card-head">
+              <h2 id="histTitle">Finished downloads</h2>
+              <span class="chip" id="histCount">0 files</span>
+              <span class="spacer"></span>
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="histSearch" type="search" placeholder="Search history by name" aria-label="Search download history" />
+              </div>
+            </div>
+            <div id="histList"></div>
+            <div class="empty-queue" id="histEmpty" hidden>
+              <div class="big">No finished downloads yet</div>
+              Completed downloads will be listed here.
+            </div>
+          </section>
+        </section>
+
+        <!-- ============ SETTINGS ============ -->
+        <section class="view" id="view-settings" aria-labelledby="viewTitle-settings">
+          <div class="view-head">
+            <h1 id="viewTitle-settings">Settings</h1>
+            <p>Your Telegram session and the defaults every new download uses — output folder, workers, speed limit and alerts.</p>
+          </div>
+
+          <section class="card" aria-labelledby="accountTitle">
+            <div class="card-head">
+              <h2 id="accountTitle">Account &amp; session</h2>
+              <span class="spacer"></span>
+              <span class="chip">MTProto session</span>
+            </div>
+            <div class="account-row">
+              <div class="avatar" style="width:40px;height:40px;font-size:16px;" aria-hidden="true">U</div>
+              <div class="account-who">
+                <b>Uday</b>
+                <span><span class="dot pulse" id="accountDot"></span><span id="accountState">Logged in · MTProto session saved</span></span>
+              </div>
+              <span class="spacer"></span>
+              <button class="btn-ghost" id="authBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+                <span id="authBtnLabel">Log out</span>
+              </button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="options-grid">
+              <div class="opt-box">
+                <label class="field-label" for="phoneInput">Phone number</label>
+                <div class="link-box" style="min-height:46px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" spellcheck="false" placeholder="+91 …" style="min-height:44px;" />
+                </div>
+                <div class="btn-row">
+                  <button class="btn-soft" id="sendCodeBtn" type="button">Send code</button>
+                </div>
+                <p class="opt-hint">Telegram sends the code to the app on this number. In this demo, any code of 4 or more digits logs you in.</p>
+              </div>
+              <div class="opt-box">
+                <label class="field-label" for="codeInput">Login code</label>
+                <input class="text-input" id="codeInput" type="text" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" placeholder="Code from Telegram" />
+                <div class="btn-row">
+                  <button class="btn-primary" id="loginBtn" type="button" style="min-height:44px;">Log in</button>
+                </div>
+                <p class="opt-hint" id="loginStatus">Currently logged in as Uday.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="settingsTitle">
+            <div class="card-head">
+              <h2 id="settingsTitle">Defaults</h2>
+              <span class="spacer"></span>
+              <span class="chip">Applied to new downloads</span>
+            </div>
+            <div class="options-grid">
+              <div class="opt-box">
+                <label class="field-label" for="setFolder">Default output folder</label>
+                <div class="folder-row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                  <input id="setFolder" type="text" value="~/Downloads/tgdl" spellcheck="false" />
+                </div>
+                <p class="opt-hint">Applied to every new download.</p>
+              </div>
+              <div class="opt-box">
+                <span class="field-label" id="setWorkersLabel">Default parallel workers</span>
+                <div class="workers-row" role="group" aria-labelledby="setWorkersLabel">
+                  <div class="stepper">
+                    <button type="button" id="setWMinus" aria-label="Fewer workers">−</button>
+                    <span class="wval" id="setWVal">4</span>
+                    <button type="button" id="setWPlus" aria-label="More workers">+</button>
+                  </div>
+                  <span class="workers-note">1–8 workers</span>
+                </div>
+                <p class="opt-hint">Each worker pulls its own 1&nbsp;MB piece — more workers, faster file, up to 8.</p>
+              </div>
+              <div class="opt-box">
+                <span class="field-label" id="setSpeedLabel">Default speed limit</span>
+                <div class="speed-row" role="group" aria-labelledby="setSpeedLabel">
+                  <div class="stepper">
+                    <button type="button" id="setSMinus" aria-label="Lower speed limit">−</button>
+                    <span class="wval" id="setSVal">0</span>
+                    <button type="button" id="setSPlus" aria-label="Raise speed limit">+</button>
+                  </div>
+                  <span class="speed-val" id="setSpeedVal">No limit</span>
+                </div>
+                <p class="opt-hint">Caps every active download. 0 = no limit.</p>
+              </div>
+              <div class="opt-box">
+                <label class="field-label" for="setOrganise">Auto-organise into folders</label>
+                <select class="sel" id="setOrganise">
+                  <option value="none" selected>None — output folder</option>
+                  <option value="channel">By channel</option>
+                  <option value="date">By date</option>
+                  <option value="type">By type</option>
+                </select>
+                <p class="opt-hint">Mirrors the auto-organise setting in Batch.</p>
+              </div>
+              <div class="opt-box">
+                <div class="switch-row">
+                  <button class="switch" id="setSkipSwitch" type="button" role="switch" aria-checked="true" aria-label="Skip already-downloaded files"></button>
+                  <div class="switch-text"><b>Skip duplicates</b><span>Skip files that are already on disk</span></div>
+                </div>
+                <div class="switch-row">
+                  <button class="switch" id="setCapSwitch" type="button" role="switch" aria-checked="false" aria-label="Save captions as text files"></button>
+                  <div class="switch-text"><b>Save captions</b><span>Save each message's caption as a .txt next to the file</span></div>
+                </div>
+              </div>
+              <div class="opt-box">
+                <div class="switch-row">
+                  <button class="switch" id="notifSwitch" type="button" role="switch" aria-checked="true" aria-label="Desktop notifications"></button>
+                  <div class="switch-text"><b>Notifications</b><span>Desktop alert when a download finishes or fails</span></div>
+                </div>
+                <div class="switch-row">
+                  <button class="switch" id="soundSwitch" type="button" role="switch" aria-checked="true" aria-label="Completion sound"></button>
+                  <div class="switch-text"><b>Sound</b><span>A short chime when a download finishes or fails</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="prefsTitle">
+            <div class="card-head">
+              <h2 id="prefsTitle">Clipboard, appearance &amp; queue</h2>
+              <span class="spacer"></span>
+              <span class="chip">Everywhere</span>
+            </div>
+            <div class="clip-row">
+              <button class="switch" id="clipSwitch" type="button" role="switch" aria-checked="false" aria-label="Watch the clipboard for Telegram links"></button>
+              <div class="switch-text"><b>Clipboard watch</b><span>Copy a Telegram link and it lands in the Downloads link field, ready to download</span></div>
+              <span class="spacer"></span>
+              <button class="btn-soft" id="pasteBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                Paste from clipboard
+              </button>
+            </div>
+            <div class="divider"></div>
+            <div class="clip-row">
+              <div class="switch-text"><b>Theme</b><span>Light paper or dark — applies across every section</span></div>
+              <span class="spacer"></span>
+              <button class="btn-soft" id="setThemeBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <span id="setThemeLabel">Dark</span>
+              </button>
+            </div>
+            <div class="divider"></div>
+            <div class="clip-row">
+              <div class="switch-text"><b>Queue controls</b><span>Pause everything at once, or resume every paused, failed and interrupted download — including ones left over from a previous session</span></div>
+              <span class="spacer"></span>
+              <button class="btn-soft" id="pauseAllBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="4" width="4.5" height="16" rx="1"/><rect x="14.5" y="4" width="4.5" height="16" rx="1"/></svg>
+                Pause all
+              </button>
+              <button class="btn-soft" id="resumeAllBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Resume all
+              </button>
+            </div>
+          </section>
+        </section>
+
+      </main>
+    </div>
+    </div><!-- /#appShell -->
+
+    <div id="dropOverlay" aria-hidden="true">
+      <div class="dz-in">Drop to queue downloads<span>Links or a .txt file of links — one per line</span></div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <span id="toastText"></span>
+    </div>
+
+    <script>
+      (function(){
+        "use strict";
+        var MB = 1024*1024, GB = 1024*MB;
+        var PIECE = 1*MB;
+
+        /* ---------- helpers ---------- */
+        function fmtSize(bytes){
+          if (bytes >= GB) return (bytes/GB).toFixed(2) + " GB";
+          if (bytes >= MB) return (bytes/MB).toFixed(1) + " MB";
+          return Math.max(0, Math.round(bytes/1024)) + " KB";
+        }
+        function fmtSpeed(bps){
+          if (bps >= MB) return (bps/MB).toFixed(1) + " MB/s";
+          if (bps >= 1024) return Math.round(bps/1024) + " KB/s";
+          return "0 MB/s";
+        }
+        function fmtEta(sec){
+          if (!isFinite(sec) || sec == null) return "—";
+          sec = Math.max(0, Math.round(sec));
+          if (sec < 60) return sec + "s";
+          var m = Math.floor(sec/60), s = sec%60;
+          if (m < 60) return m + "m " + (s<10?"0":"") + s + "s";
+          var h = Math.floor(m/60); return h + "h " + (m%60) + "m";
+        }
+        function hashStr(str){
+          var h = 2166136261;
+          for (var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+          return Math.abs(h);
+        }
+        function el(id){ return document.getElementById(id); }
+        function escapeHtml(s){
+          return s.replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; });
+        }
+
+        var ICONS = {
+          video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13 5 3-5 3v-6Z"/></svg>',
+          archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>',
+          disc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></svg>',
+          doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>',
+          pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="4" width="4.5" height="16" rx="1"/><rect x="14.5" y="4" width="4.5" height="16" rx="1"/></svg>',
+          play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 14 8-14 8V4Z"/></svg>',
+          x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+          folderOpen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>',
+          retry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+          openFile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-7"/><path d="m9 14 3-3 3 3"/></svg>'
+        };
+        function iconFor(name){
+          var n = name.toLowerCase();
+          if (/\.(mp4|mkv|mov|webm|avi)$/.test(n)) return {key:"video", cls:""};
+          if (/\.(zip|rar|7z|tar|gz)$/.test(n)) return {key:"archive", cls:"amber"};
+          if (/\.(iso|img|dmg)$/.test(n)) return {key:"disc", cls:"grey"};
+          return {key:"doc", cls:"green"};
+        }
+
+        /* ---------- view navigation ---------- */
+        var currentView = "downloads";
+        function showView(name){
+          currentView = name;
+          var views = document.querySelectorAll(".view");
+          for (var i=0;i<views.length;i++) views[i].classList.toggle("active", views[i].id === "view-" + name);
+          var items = document.querySelectorAll(".nav-item");
+          for (var j=0;j<items.length;j++){
+            var on = items[j].getAttribute("data-view") === name;
+            items[j].classList.toggle("active", on);
+            if (on) items[j].setAttribute("aria-current", "page");
+            else items[j].removeAttribute("aria-current");
+          }
+          window.scrollTo(0, 0);
+          if (name === "downloads") renderLive();
+          if (name === "channels") loadDialogs();
+        }
+        var navItems = document.querySelectorAll(".nav-item");
+        for (var ni=0; ni<navItems.length; ni++){
+          (function(btn){
+            btn.addEventListener("click", function(){ showView(btn.getAttribute("data-view")); });
+          })(navItems[ni]);
+        }
+
+        /* ---------- state ---------- */
+        var loggedIn = true;
+        var workers = 4;
+        var uid = 0;
+        var downloads = [];
+        var selectedId = null;
+        var queueFilter = "";
+
+        function makeDownload(name, src, size, doneFrac, status){
+          uid++;
+          return {
+            id: uid, name: name, src: src, size: size,
+            done: Math.floor(size * doneFrac),
+            status: status, speed: 0, history: [], retries: 0,
+            workers: workers,
+            type: "document", chan: "", caption: false, captionSaved: false, path: ""
+          };
+        }
+
+        /* Demo queue so the interface can be seen in use. */
+        downloads.push(makeDownload("big_buck_bunny_2160p.mp4", "t.me/publicdomain_movies/118", Math.round(1.42*GB), 0.36, "downloading"));
+        downloads.push(makeDownload("ubuntu-24.04.1-desktop-amd64.iso", "t.me/linux_isos/2041", Math.round(5.7*GB), 0, "queued"));
+        downloads.push(makeDownload("blender_fundamentals_course.zip", "t.me/blender_tutorials/87", Math.round(860*MB), 0.62, "paused"));
+        downloads[2].retries = 2;
+        downloads.push(makeDownload("telegram_desktop_wallpapers.zip", "t.me/wallpapers_hub/512", Math.round(148*MB), 1, "completed"));
+        downloads[3].path = "~/Downloads/tgdl";
+        selectedId = downloads[0].id;
+
+        function byId(id){ for (var i=0;i<downloads.length;i++) if (downloads[i].id===id) return downloads[i]; return null; }
+        function selected(){ return byId(selectedId); }
+
+        /* ---------- options state (filters, organise, toggles, speed cap) ---------- */
+        var skipDupes = true, forceRedl = false, saveCaptions = false;
+        var speedLimitMB = 0;
+        var knownFiles = {}; /* names already on disk in this demo */
+        knownFiles["telegram_desktop_wallpapers.zip"] = true;
+
+        /* ---------- settings & history state ---------- */
+        var notifOn = true, soundOn = true, clipWatch = false;
+        var historyList = [
+          { name: "telegram_desktop_wallpapers.zip", size: Math.round(148*MB), when: new Date(Date.now() - 26*3600000), path: "~/Downloads/tgdl", src: "t.me/wallpapers_hub/512", chan: "wallpapers_hub" }
+        ];
+
+        var TYPE_FOLDERS = { video: "Video", audio: "Audio", photo: "Photos", document: "Documents" };
+        function typeOf(name){
+          var n = name.toLowerCase();
+          if (/\.(mp4|mkv|mov|webm|avi)$/.test(n)) return "video";
+          if (/\.(mp3|flac|ogg|m4a|wav)$/.test(n)) return "audio";
+          if (/\.(jpg|jpeg|png|webp|gif)$/.test(n)) return "photo";
+          return "document";
+        }
+        function chanFromSrc(src){
+          var p = src.split("/");
+          return (p[1] === "c" ? "chat" + p[2] : (p[1] || "channel")).replace(/[^A-Za-z0-9_]/g, "");
+        }
+        function dateStamp(){
+          var dt = new Date();
+          function p2(n){ return (n < 10 ? "0" : "") + n; }
+          return dt.getFullYear() + "-" + p2(dt.getMonth()+1) + "-" + p2(dt.getDate());
+        }
+        function destFor(chanName, type){
+          var base = el("setFolder").value.trim() || "~/Downloads/tgdl";
+          var mode = el("organiseSel").value;
+          if (mode === "channel" && chanName) return base + "/" + chanName;
+          if (mode === "date") return base + "/" + dateStamp();
+          if (mode === "type") return base + "/" + (TYPE_FOLDERS[type] || "Documents");
+          return base;
+        }
+        function patternMatch(name){
+          var p = el("patternInput").value.trim();
+          if (!p) return true;
+          var esc = p.split("*").map(function(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join(".*");
+          return new RegExp("^" + esc + "$", "i").test(name);
+        }
+        function passesFilters(name){
+          var t = el("typeFilter").value;
+          if (t !== "all" && typeOf(name) !== t) return false;
+          return patternMatch(name);
+        }
+        /* Build a queue entry with the current options applied. */
+        function prepareDownload(name, src, size, chanName){
+          var d = makeDownload(name, src, size, 0, "downloading");
+          d.type = typeOf(name);
+          d.chan = chanName || chanFromSrc(src);
+          d.caption = (hashStr(name) % 3) !== 0;
+          d.captionSaved = saveCaptions;
+          d.path = destFor(d.chan, d.type);
+          if (Math.random() < 0.22) d.failAt = 0.3 + Math.random()*0.5; /* demo: some transfers drop mid-way */
+          if (skipDupes && !forceRedl && knownFiles[name]){
+            d.status = "skipped"; d.done = d.size;
+          }
+          return d;
+        }
+        /* Append prepared items: the first runnable one starts, the rest queue in order. */
+        function queueMany(items){
+          var anyActive = downloads.some(function(x){ return x.status === "downloading"; });
+          items.forEach(function(d){
+            if (d.status !== "skipped"){
+              if (!anyActive){ d.status = "downloading"; anyActive = true; }
+              else d.status = "queued";
+            }
+            downloads.push(d);
+          });
+        }
+        function summaryToast(queued, filtered, skippedN, invalid){
+          var parts = [];
+          parts.push(queued + (queued === 1 ? " file queued" : " files queued"));
+          if (skippedN) parts.push(skippedN + " skipped (already downloaded)");
+          if (filtered) parts.push(filtered + " filtered out");
+          if (invalid) parts.push(invalid + " invalid line" + (invalid === 1 ? "" : "s") + " ignored");
+          toast(parts.join(" · "));
+        }
+
+        /* ---------- toast ---------- */
+        var toastTimer = null;
+        function toast(msg){
+          el("toastText").textContent = msg;
+          el("toast").classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function(){ el("toast").classList.remove("show"); }, 3400);
+        }
+
+        /* ---------- queue rendering ---------- */
+        var queueList = el("queueList");
+        function statusLabel(d){
+          if (d.status === "downloading") return "Downloading";
+          if (d.status === "queued") return "Queued";
+          if (d.status === "paused") return "Paused";
+          if (d.status === "completed") return "Completed";
+          if (d.status === "failed") return "Failed";
+          if (d.status === "skipped") return "Skipped";
+          return "Cancelled";
+        }
+        function rowActions(d){
+          var h = "";
+          if (d.status === "downloading") h += '<button class="icon-btn" data-act="pause" data-id="'+d.id+'" title="Pause" aria-label="Pause '+escapeHtml(d.name)+'">'+ICONS.pause+'</button>';
+          if (d.status === "paused" || d.status === "queued") h += '<button class="icon-btn" data-act="resume" data-id="'+d.id+'" title="Start" aria-label="Start '+escapeHtml(d.name)+'">'+ICONS.play+'</button>';
+          if (d.status === "paused") h += '<button class="icon-btn" data-act="retry" data-id="'+d.id+'" title="Retry — restart from the beginning" aria-label="Retry '+escapeHtml(d.name)+' from the beginning">'+ICONS.retry+'</button>';
+          if (d.status === "failed" || d.status === "cancelled") h += '<button class="icon-btn" data-act="resume" data-id="'+d.id+'" title="Retry" aria-label="Retry '+escapeHtml(d.name)+'">'+ICONS.retry+'</button>';
+          if (d.status === "skipped") h += '<button class="icon-btn" data-act="resume" data-id="'+d.id+'" title="Download anyway" aria-label="Download '+escapeHtml(d.name)+' anyway">'+ICONS.retry+'</button>';
+          if (d.status === "completed"){
+            h += '<button class="icon-btn" data-act="openfile" data-id="'+d.id+'" title="Open file" aria-label="Open '+escapeHtml(d.name)+'">'+ICONS.openFile+'</button>';
+            h += '<button class="icon-btn" data-act="open" data-id="'+d.id+'" title="Open folder" aria-label="Open the folder containing '+escapeHtml(d.name)+'">'+ICONS.folderOpen+'</button>';
+          }
+          h += '<button class="icon-btn" data-act="remove" data-id="'+d.id+'" title="Remove" aria-label="Remove '+escapeHtml(d.name)+'">'+ICONS.x+'</button>';
+          return h;
+        }
+        function renderQueue(){
+          queueList.innerHTML = "";
+          var visible = 0;
+          downloads.forEach(function(d){
+            if (queueFilter && d.name.toLowerCase().indexOf(queueFilter) === -1) return;
+            visible++;
+            var pct = d.size ? Math.floor(d.done/d.size*100) : 0;
+            var ic = iconFor(d.name);
+            var row = document.createElement("div");
+            row.className = "qrow" + (d.id===selectedId ? " selected" : "");
+            row.setAttribute("data-row", d.id);
+            var meta = d.src + " · " + fmtSize(d.size);
+            if (d.status === "paused") meta += " · " + pct + "% saved in .part";
+            if (d.status === "skipped") meta += " · already on disk — skipped";
+            if (d.path) meta += " · → " + d.path;
+            else if (d.status === "completed") meta += " · saved to " + el("setFolder").value.trim();
+            if (d.captionSaved && d.caption) meta += (d.status === "completed" ? " · caption .txt saved" : " · + caption .txt");
+            var barCls = d.status==="completed" ? "done" : (d.status==="paused" ? "paused" : "");
+            var speedTxt = d.status==="downloading" ? fmtSpeed(d.speed) : "";
+            row.innerHTML =
+              '<div class="file-ico '+ic.cls+'" style="width:38px;height:38px;border-radius:9px;">'+ICONS[ic.key]+'</div>' +
+              '<div class="qmain"><div class="qname">'+escapeHtml(d.name)+'</div>' +
+              '<div class="qmeta">'+escapeHtml(meta)+'</div>' +
+              (d.status==="downloading"||d.status==="paused"||d.status==="queued" ? '<div class="qbar"><i class="'+barCls+'" style="width:'+pct+'%"></i></div>' : '') +
+              '</div>' +
+              '<div class="qright"><span class="badge '+d.status+'">'+statusLabel(d)+'</span>' +
+              (speedTxt ? '<div class="qspeed">'+speedTxt+'</div>' : '') +
+              '</div>' +
+              '<div class="qactions">'+rowActions(d)+'</div>';
+            queueList.appendChild(row);
+          });
+          el("queueEmpty").hidden = visible !== 0;
+          if (visible === 0){
+            el("queueEmptyBig").textContent = queueFilter ? "No downloads match your search" : "Queue is empty";
+            el("queueEmptySub").textContent = queueFilter ? "Try a different file name." : "Downloads you start will appear here with their status.";
+          }
+          var n = downloads.length;
+          el("queueCount").textContent = n + (n===1 ? " file" : " files");
+          var active = 0;
+          downloads.forEach(function(d){ if (d.status === "downloading") active++; });
+          var badge = el("navDlBadge");
+          badge.hidden = active === 0;
+          badge.textContent = active;
+        }
+
+        queueList.addEventListener("click", function(ev){
+          var btn = ev.target.closest("[data-act]");
+          var row = ev.target.closest("[data-row]");
+          if (btn){
+            ev.stopPropagation();
+            var d = byId(parseInt(btn.getAttribute("data-id"), 10));
+            if (!d) return;
+            var act = btn.getAttribute("data-act");
+            if (act === "pause") d.status = "paused";
+            if (act === "resume"){
+              if (d.status === "skipped"){ d.done = 0; d.speed = 0; }
+              d.failAt = null;
+              d.status = "downloading"; selectedId = d.id;
+            }
+            if (act === "retry"){
+              d.done = 0; d.speed = 0; d.history = []; d.failAt = null;
+              d.status = "downloading"; selectedId = d.id;
+              toast("Retrying from the start — " + d.name);
+            }
+            if (act === "remove"){
+              downloads = downloads.filter(function(x){ return x.id !== d.id; });
+              if (selectedId === d.id) selectedId = downloads.length ? downloads[0].id : null;
+            }
+            if (act === "openfile") toast("Opening " + (d.path || el("setFolder").value.trim()) + "/" + d.name);
+            if (act === "open") toast("Folder: " + (d.path || el("setFolder").value.trim()));
+            renderAll();
+            return;
+          }
+          if (row){
+            selectedId = parseInt(row.getAttribute("data-row"), 10);
+            renderAll();
+          }
+        });
+
+        /* ---------- top bar search ---------- */
+        el("globalSearch").addEventListener("input", function(){
+          queueFilter = this.value.trim().toLowerCase();
+          if (queueFilter && currentView !== "downloads") showView("downloads");
+          renderQueue();
+        });
+
+        /* ---------- live panel ---------- */
+        function drawSpark(d){
+          var c = el("graph"); if (!c) return;
+          var ctx = c.getContext("2d");
+          ctx.clearRect(0,0,c.width,c.height);
+          el("graphNow").textContent = (d && d.status==="downloading") ? fmtSpeed(d.speed) : "0 MB/s";
+          var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#225bff";
+          ctx.strokeStyle = "rgba(127,127,140,.22)"; ctx.lineWidth = 1;
+          for (var g=1; g<=3; g++){
+            var gy = Math.round((c.height/4)*g) + .5;
+            ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(c.width,gy); ctx.stroke();
+          }
+          if (!d || d.history.length < 2){ el("graphPeak").textContent = "Peak —"; return; }
+          var max = 0, i;
+          for (i=0;i<d.history.length;i++) if (d.history[i] > max) max = d.history[i];
+          el("graphPeak").textContent = max > 0 ? "Peak " + fmtSpeed(max) : "Peak —";
+          if (max <= 0) return;
+          ctx.beginPath();
+          for (i=0;i<d.history.length;i++){
+            var x = (i/59) * c.width;
+            var y = c.height - 8 - (d.history[i]/max) * (c.height-24);
+            if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+          }
+          ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.stroke();
+          ctx.lineTo(((d.history.length-1)/59)*c.width, c.height);
+          ctx.lineTo(0, c.height); ctx.closePath();
+          ctx.globalAlpha = 0.14; ctx.fillStyle = accent; ctx.fill(); ctx.globalAlpha = 1;
+        }
+
+        function renderLive(){
+          var d = selected();
+          var hasLive = !!d;
+          el("liveBody").style.display = hasLive ? "" : "none";
+          el("liveIdle").hidden = hasLive;
+          var chip = el("liveChip");
+          if (!d){
+            chip.className = "chip"; chip.textContent = "Idle";
+            return;
+          }
+          var pct = d.size ? Math.floor(d.done/d.size*100) : 0;
+          var ic = iconFor(d.name);
+          var ico = el("liveIco");
+          ico.className = "file-ico " + ic.cls;
+          ico.innerHTML = ICONS[ic.key];
+          el("liveName").textContent = d.name;
+          el("liveSrc").textContent = "https://" + d.src + "  ·  " + d.workers + " workers";
+          el("livePct").innerHTML = pct + "<small>%</small>";
+          var bar = el("liveBar");
+          bar.style.width = pct + "%";
+          bar.className = d.status==="completed" ? "done" : (d.status==="paused" ? "paused" : "");
+          el("liveBarWrap").setAttribute("aria-valuenow", pct);
+          el("statDone").textContent = fmtSize(d.done);
+          el("statTotal").textContent = fmtSize(d.size);
+          el("statSpeed").textContent = d.status==="downloading" ? fmtSpeed(d.speed) : "0 MB/s";
+          var eta = (d.status==="downloading" && d.speed > 0) ? (d.size - d.done)/d.speed : null;
+          el("statEta").textContent = d.status==="completed" ? "Done" : fmtEta(eta);
+          var totalPieces = Math.max(1, Math.ceil(d.size/PIECE));
+          var donePieces = Math.min(totalPieces, Math.floor(d.done/PIECE));
+          el("livePieces").innerHTML = "Pieces <b>" + donePieces.toLocaleString() + " / " + totalPieces.toLocaleString() + "</b> · 1 MB each" +
+            (d.retries ? " · retries <b>" + d.retries + "</b>" : "");
+          if (d.status === "downloading"){ chip.className = "chip live"; chip.innerHTML = '<span class="dot"></span>Live'; }
+          else if (d.status === "completed"){ chip.className = "chip"; chip.textContent = "Completed"; }
+          else if (d.status === "paused"){ chip.className = "chip"; chip.textContent = "Paused"; }
+          else if (d.status === "queued"){ chip.className = "chip"; chip.textContent = "Queued"; }
+          else { chip.className = "chip"; chip.textContent = statusLabel(d); }
+
+          var pb = el("pauseBtn");
+          if (d.status === "downloading"){
+            pb.style.display = ""; el("pauseBtnLabel").textContent = "Pause";
+            pb.querySelector("svg").outerHTML = ICONS.pause;
+          } else if (d.status === "paused" || d.status === "queued" || d.status === "failed" || d.status === "cancelled"){
+            pb.style.display = ""; el("pauseBtnLabel").textContent = d.status==="paused" ? "Resume" : "Start";
+            pb.querySelector("svg").outerHTML = ICONS.play;
+          } else {
+            pb.style.display = "none";
+          }
+          el("cancelBtn").style.display = (d.status==="completed") ? "none" : "";
+          drawSpark(d);
+        }
+
+        function renderAll(){ renderQueue(); renderLive(); syncSettings(); }
+
+        el("pauseBtn").addEventListener("click", function(){
+          var d = selected(); if (!d) return;
+          if (d.status === "downloading") d.status = "paused";
+          else if (d.status === "paused" || d.status === "queued" || d.status === "failed" || d.status === "cancelled"){ d.failAt = null; d.status = "downloading"; }
+          renderAll();
+        });
+        el("cancelBtn").addEventListener("click", function(){
+          var d = selected(); if (!d) return;
+          d.status = "cancelled"; d.speed = 0;
+          toast("Cancelled — partial .part file kept for resume");
+          renderAll();
+        });
+        el("resumeAllBtn").addEventListener("click", function(){
+          var n = 0;
+          downloads.forEach(function(d){
+            if (d.status === "paused" || d.status === "failed" || d.status === "cancelled"){
+              d.failAt = null; d.status = "downloading"; n++;
+            } else if (d.status === "skipped" && forceRedl){
+              d.done = 0; d.speed = 0; d.status = "downloading"; n++;
+            }
+          });
+          toast(n ? "Resumed " + n + (n === 1 ? " download" : " downloads") : "Nothing to resume — no interrupted or failed downloads");
+          renderAll();
+        });
+        el("clearBtn").addEventListener("click", function(){
+          var before = downloads.length;
+          downloads = downloads.filter(function(d){ return d.status !== "completed"; });
+          if (selected() == null) selectedId = downloads.length ? downloads[0].id : null;
+          if (downloads.length !== before) toast("Cleared completed downloads");
+          renderAll();
+        });
+
+        /* ---------- workers control ---------- */
+        function setWorkers(n){
+          workers = Math.min(8, Math.max(1, n));
+          el("setWVal").textContent = workers;
+          downloads.forEach(function(d){ if (d.status === "downloading") d.workers = workers; });
+          renderLive();
+        }
+
+        /* ---------- auth ---------- */
+        function setLoggedIn(v){
+          loggedIn = v;
+          el("authBtnLabel").textContent = loggedIn ? "Log out" : "Log in";
+          el("sessionState").textContent = loggedIn ? "Logged in" : "Not logged in";
+          el("sessionDot").className = "dot" + (loggedIn ? " pulse" : " off");
+          el("accountState").textContent = loggedIn ? "Logged in · MTProto session saved" : "Not logged in — log in below to resume downloads";
+          el("accountDot").className = "dot" + (loggedIn ? " pulse" : " off");
+          el("downloadBtn").disabled = !loggedIn;
+          el("loginStatus").textContent = loggedIn ? "Currently logged in as Uday." : "Logged out — send yourself a code below to log back in.";
+          if (!loggedIn){
+            downloads.forEach(function(d){ if (d.status==="downloading") d.status = "paused"; });
+          }
+          renderAll();
+        }
+        el("authBtn").addEventListener("click", function(){
+          setLoggedIn(!loggedIn);
+          toast(loggedIn ? "Logged in as Uday — session restored" : "Logged out — active downloads paused");
+        });
+
+        /* ---------- link parsing + new download ---------- */
+        var EXT_BY_HASH = ["mp4","mkv","zip","mp4","pdf","mp3","jpg","zip","mp4","pdf","flac","png","7z","mp4"];
+        function parseLink(raw){
+          var s = raw.trim();
+          var m = s.match(/^(?:https?:\/\/)?t\.me\/(?:c\/\d+|[A-Za-z0-9_]{3,})\/(\d+)(?:[/?#].*)?$/);
+          if (!m) return null;
+          var host = s.replace(/^https?:\/\//, "").split(/[?#]/)[0];
+          return { src: host, msgId: m[1] };
+        }
+        function fileForLink(p){
+          var h = hashStr(p.src);
+          var chan = chanFromSrc(p.src);
+          var ext = EXT_BY_HASH[h % EXT_BY_HASH.length];
+          var sizeMB = 40 + (h % 2200);
+          var size = Math.round(sizeMB * MB * (ext==="mp4"||ext==="mkv" ? 1.6 : 1));
+          return { name: chan + "_" + p.msgId + "." + ext, size: size, chan: chan };
+        }
+        function startDownload(){
+          var input = el("linkInput");
+          var parsed = parseLink(input.value);
+          var box = el("linkBox"), err = el("linkError");
+          if (!parsed){
+            box.classList.add("error");
+            err.textContent = "That doesn't look like a Telegram message link — expected something like https://t.me/channel/1234";
+            err.classList.add("show");
+            input.focus();
+            return;
+          }
+          box.classList.remove("error"); err.classList.remove("show"); err.textContent = "";
+          var f = fileForLink(parsed);
+          var d = prepareDownload(f.name, parsed.src, f.size, f.chan);
+          downloads.unshift(d);
+          selectedId = d.id;
+          input.value = "";
+          toast(d.status === "skipped" ? "Already downloaded — skipped " + f.name : "Download started — " + f.name);
+          renderAll();
+        }
+        el("downloadBtn").addEventListener("click", startDownload);
+        el("linkInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") startDownload(); });
+        el("linkInput").addEventListener("input", function(){
+          el("linkBox").classList.remove("error");
+          el("linkError").classList.remove("show");
+        });
+
+        /* ---------- bulk channel download ---------- */
+        var POOLS = {
+          video: [["lecture_recording","mp4"],["screen_capture_session","mkv"],["webinar_replay","mp4"],["course_intro","mp4"],["demo_walkthrough","webm"],["class_recording","mp4"]],
+          audio: [["podcast_episode","mp3"],["audiobook_chapter","m4a"],["lecture_audio","mp3"],["music_mix","flac"]],
+          photo: [["slide_screenshot","jpg"],["whiteboard_photo","jpg"],["event_photo","png"],["diagram_scan","jpg"]],
+          document: [["lecture_notes","pdf"],["assignment_sheet","pdf"],["reference_ebook","pdf"],["slides_deck","pdf"],["archive_bundle","zip"],["chapter_extract","pdf"]]
+        };
+        var TYPE_CYCLE = ["video","document","audio","photo","video","document"];
+        function genChannelFile(chan, msgId){
+          var h = hashStr(chan + "/" + msgId);
+          var want = el("typeFilter").value;
+          var type = want !== "all" ? want : TYPE_CYCLE[h % TYPE_CYCLE.length];
+          var pool = POOLS[type];
+          var pick = pool[h % pool.length];
+          var size;
+          if (type === "video") size = Math.round((180 + (h % 1600)) * MB);
+          else if (type === "audio") size = Math.round((8 + (h % 110)) * MB);
+          else if (type === "photo") size = Math.round((2 + (h % 10)) * MB);
+          else size = Math.round((3 + (h % 260)) * MB);
+          return { name: chan + "_" + pick[0] + "_" + msgId + "." + pick[1], size: size };
+        }
+        el("chanBtn").addEventListener("click", function(){
+          if (!loggedIn){ toast("Log in first — downloads are paused while logged out"); return; }
+          var raw = el("chanInput").value.trim();
+          var box = el("chanBox"), err = el("chanError");
+          var chan = raw.replace(/^https?:\/\/t\.me\//, "").replace(/^@/, "").replace(/\/+$/, "").split("/")[0];
+          if (!chan || !/^[A-Za-z0-9_.\-]+$/.test(chan)){
+            box.classList.add("error");
+            err.textContent = "Enter a channel username, a t.me link, or a numeric channel id.";
+            err.classList.add("show");
+            el("chanInput").focus();
+            return;
+          }
+          box.classList.remove("error"); err.classList.remove("show"); err.textContent = "";
+          var chanName = /^-?\d+$/.test(chan) ? "chat" + chan.replace("-", "") : chan;
+          var from = Math.max(1, parseInt(el("fromInput").value, 10) || 1);
+          var to = Math.max(from, parseInt(el("toInput").value, 10) || from);
+          var limit = Math.max(1, parseInt(el("limitInput").value, 10) || 1);
+          var count = Math.min(limit, to - from + 1);
+          var items = [], filtered = 0, skippedN = 0;
+          for (var i = 0; i < count; i++){
+            var msgId = from + i;
+            var g = genChannelFile(chanName, msgId);
+            if (!passesFilters(g.name)){ filtered++; continue; }
+            var d = prepareDownload(g.name, "t.me/" + chan + "/" + msgId, g.size, chanName);
+            if (d.status === "skipped") skippedN++;
+            items.push(d);
+          }
+          queueMany(items);
+          if (items.length){
+            selectedId = items[0].id;
+            renderAll();
+            summaryToast(items.length - skippedN, filtered, skippedN, 0);
+            showView("downloads");
+          }
+          else toast("Nothing queued — every file in that range was filtered out");
+        });
+        el("chanInput").addEventListener("input", function(){
+          el("chanBox").classList.remove("error");
+          el("chanError").classList.remove("show");
+        });
+
+        /* ---------- batch list ---------- */
+        function updateBatchCount(){
+          var n = el("batchInput").value.split(/\r?\n/).filter(function(s){ return s.trim() !== ""; }).length;
+          el("batchCount").textContent = n ? n + (n === 1 ? " link" : " links") + " in the list" : "";
+        }
+        el("batchInput").addEventListener("input", updateBatchCount);
+        el("batchFile").addEventListener("change", function(){
+          var f = this.files && this.files[0];
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = function(){
+            el("batchInput").value = String(reader.result || "");
+            updateBatchCount();
+            toast("Loaded " + f.name + " — check the list, then Start batch");
+          };
+          reader.readAsText(f);
+          this.value = "";
+        });
+        el("batchBtn").addEventListener("click", function(){
+          if (!loggedIn){ toast("Log in first — downloads are paused while logged out"); return; }
+          var lines = el("batchInput").value.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(function(s){ return s !== ""; });
+          if (!lines.length){ toast("Paste at least one message link, or load a .txt file"); el("batchInput").focus(); return; }
+          var items = [], invalid = 0, filtered = 0, skippedN = 0;
+          lines.forEach(function(line){
+            var p = parseLink(line);
+            if (!p){ invalid++; return; }
+            var f = fileForLink(p);
+            if (!passesFilters(f.name)){ filtered++; return; }
+            var d = prepareDownload(f.name, p.src, f.size, f.chan);
+            if (d.status === "skipped") skippedN++;
+            items.push(d);
+          });
+          queueMany(items);
+          if (items.length){
+            selectedId = items[0].id;
+            renderAll();
+            summaryToast(items.length - skippedN, filtered, skippedN, invalid);
+            showView("downloads");
+          }
+          else if (invalid === lines.length) toast("No valid Telegram links in the list — expected https://t.me/channel/1234 lines");
+          else toast("Nothing queued — every link was filtered out");
+        });
+
+        /* ---------- option controls ---------- */
+        function bindSwitch(id, onChange){
+          var sw = el(id);
+          sw.addEventListener("click", function(){
+            var on = sw.getAttribute("aria-checked") !== "true";
+            sw.setAttribute("aria-checked", on ? "true" : "false");
+            onChange(on);
+          });
+        }
+        bindSwitch("skipSwitch", function(on){
+          skipDupes = on;
+          toast(on ? "Skip duplicates on — files already on disk will be marked Skipped" : "Skip duplicates off — everything downloads again");
+        });
+        bindSwitch("forceSwitch", function(on){
+          forceRedl = on;
+          toast(on ? "Force re-download on — skipped files will be fetched again (Resume all picks them up)" : "Force re-download off");
+        });
+        bindSwitch("capSwitch", function(on){
+          saveCaptions = on;
+          toast(on ? "Captions on — a .txt is saved next to each new download" : "Captions off for new downloads");
+        });
+        var ORG_HINTS = {
+          none: "Files land directly in the output folder.",
+          channel: "Each channel gets its own subfolder — watch the destination path in the queue.",
+          date: "Files are grouped into a subfolder named by download date.",
+          type: "Files are grouped by kind — Video, Audio, Photos, Documents."
+        };
+        el("organiseSel").addEventListener("change", function(){
+          el("organiseHint").textContent = ORG_HINTS[this.value] || ORG_HINTS.none;
+          toast("Auto-organise: " + this.options[this.selectedIndex].text);
+        });
+        el("typeFilter").addEventListener("change", function(){
+          toast("Type filter: " + this.options[this.selectedIndex].text + " — applies to the next channel or batch run");
+        });
+        el("patternInput").addEventListener("change", function(){
+          toast(this.value.trim() ? "Name pattern set: " + this.value.trim() : "Name pattern cleared — everything matches");
+        });
+
+        /* ---------- speed limit ---------- */
+        function setSpeedLimit(n){
+          speedLimitMB = Math.min(50, Math.max(0, n));
+          el("setSVal").textContent = speedLimitMB;
+          el("setSpeedVal").textContent = speedLimitMB === 0 ? "No limit" : speedLimitMB + " MB/s";
+        }
+
+        /* ---------- simulation loop ---------- */
+        var lastTick = Date.now();
+        setInterval(function(){
+          var now = Date.now();
+          var dt = (now - lastTick)/1000; lastTick = now;
+          var changed = false;
+          downloads.forEach(function(d){
+            if (d.status !== "downloading") { if (d.speed !== 0){ d.speed = 0; } return; }
+            var base = d.workers * 4.6 * MB;
+            var wave = 0.82 + 0.28 * Math.sin(now/2400 + d.id*1.7) + (Math.random()-0.5)*0.14;
+            var target = base * Math.max(0.35, wave);
+            if (speedLimitMB > 0) target = Math.min(target, speedLimitMB * MB);
+            d.speed += (target - d.speed) * 0.35;
+            d.done = Math.min(d.size, d.done + d.speed * dt);
+            d.history.push(d.speed); if (d.history.length > 60) d.history.shift();
+            changed = true;
+            if (d.failAt && d.done < d.size && (d.done / d.size) >= d.failAt){
+              d.status = "failed"; d.speed = 0;
+              toast("Download failed — " + d.name + " · hit Retry in the list");
+              finishFx(d, false);
+              var nxt = downloads.find(function(x){ return x.status === "queued"; });
+              if (nxt){ nxt.status = "downloading"; nxt.workers = workers; if (selectedId === d.id) selectedId = nxt.id; }
+            }
+            else if (d.done >= d.size){
+              d.status = "completed"; d.done = d.size;
+              knownFiles[d.name] = true;
+              toast("Download complete — " + d.name);
+              finishFx(d, true);
+              var next = downloads.find(function(x){ return x.status === "queued"; });
+              if (next){ next.status = "downloading"; next.workers = workers; }
+              if (selectedId === d.id){
+                var act = downloads.find(function(x){ return x.status === "downloading"; });
+                if (act) selectedId = act.id;
+              }
+            }
+          });
+          if (changed || downloads.some(function(d){ return d.status==="downloading"; })) renderAll();
+        }, 250);
+
+        /* ---------- finish effects: history, desktop notification, sound ---------- */
+        function notifyDesktop(title, body){
+          if (!notifOn) return;
+          try{
+            if (!("Notification" in window)) return;
+            if (Notification.permission === "granted") new Notification(title, { body: body });
+            else if (Notification.permission === "default") Notification.requestPermission();
+          }catch(e){}
+        }
+        var audioCtx = null;
+        function playSound(ok){
+          if (!soundOn) return;
+          try{
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = audioCtx || new AC();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var t = audioCtx.currentTime;
+            function tone(freq, start, dur){
+              var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+              o.type = "sine"; o.frequency.value = freq;
+              g.gain.setValueAtTime(0.0001, t + start);
+              g.gain.exponentialRampToValueAtTime(0.12, t + start + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
+              o.connect(g); g.connect(audioCtx.destination);
+              o.start(t + start); o.stop(t + start + dur + 0.05);
+            }
+            if (ok){ tone(660, 0, 0.12); tone(880, 0.12, 0.2); }
+            else { tone(220, 0, 0.28); }
+          }catch(e){}
+        }
+        function finishFx(d, ok){
+          if (ok) addHistory(d);
+          notifyDesktop(ok ? "Download complete" : "Download failed", d.name);
+          playSound(ok);
+        }
+
+        /* ---------- history ---------- */
+        function fmtWhen(dt){
+          return dt.toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" }) + ", " +
+                 dt.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" });
+        }
+        function addHistory(d){
+          historyList.unshift({
+            name: d.name, size: d.size, when: new Date(),
+            path: d.path || el("setFolder").value.trim(),
+            src: d.src, chan: d.chan || chanFromSrc(d.src)
+          });
+          renderHistory();
+        }
+        function renderHistory(){
+          var q = el("histSearch").value.trim().toLowerCase();
+          var list = el("histList"); list.innerHTML = "";
+          var shown = 0;
+          historyList.forEach(function(h, idx){
+            if (q && h.name.toLowerCase().indexOf(q) === -1) return;
+            shown++;
+            var ic = iconFor(h.name);
+            var row = document.createElement("div");
+            row.className = "qrow"; row.style.cursor = "default";
+            row.innerHTML =
+              '<div class="file-ico '+ic.cls+'" style="width:38px;height:38px;border-radius:9px;">'+ICONS[ic.key]+'</div>' +
+              '<div class="qmain"><div class="qname">'+escapeHtml(h.name)+'</div>' +
+              '<div class="qmeta">'+escapeHtml(fmtSize(h.size) + " · " + fmtWhen(h.when) + " · " + h.path)+'</div></div>' +
+              '<div class="qactions">' +
+              '<button class="btn-mini" data-hact="redl" data-idx="'+idx+'">Re-download</button>' +
+              '<button class="btn-mini" data-hact="folder" data-idx="'+idx+'">Open folder</button>' +
+              '</div>';
+            list.appendChild(row);
+          });
+          el("histEmpty").hidden = shown !== 0;
+          if (shown === 0 && q){
+            el("histEmpty").querySelector(".big").textContent = "No history matches that search";
+          } else {
+            el("histEmpty").querySelector(".big").textContent = "No finished downloads yet";
+          }
+          el("histCount").textContent = historyList.length + (historyList.length === 1 ? " file" : " files");
+        }
+        el("histSearch").addEventListener("input", renderHistory);
+        el("histList").addEventListener("click", function(ev){
+          var btn = ev.target.closest("[data-hact]"); if (!btn) return;
+          var h = historyList[parseInt(btn.getAttribute("data-idx"), 10)]; if (!h) return;
+          if (btn.getAttribute("data-hact") === "folder"){ toast("Folder: " + h.path); return; }
+          if (!loggedIn){ toast("Log in first — downloads are paused while logged out"); return; }
+          var d = prepareDownload(h.name, h.src, h.size, h.chan);
+          if (d.status === "skipped"){ d.status = "queued"; d.done = 0; }
+          queueMany([d]); selectedId = d.id; renderAll();
+          toast("Re-downloading — " + h.name);
+          showView("downloads");
+        });
+
+        /* ---------- theme toggle ---------- */
+        function applyThemeLabel(){
+          var dark = document.documentElement.getAttribute("data-theme") === "dark";
+          el("themeBtnLabel").textContent = dark ? "Light" : "Dark";
+          el("themeBtn").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          el("setThemeLabel").textContent = dark ? "Light" : "Dark";
+          el("setThemeBtn").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+        function toggleTheme(){
+          var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+          if (dark) document.documentElement.setAttribute("data-theme", "dark");
+          else document.documentElement.removeAttribute("data-theme");
+          applyThemeLabel();
+          var d = selected(); if (d) drawSpark(d);
+          toast(dark ? "Dark mode on" : "Light mode on");
+        }
+        el("themeBtn").addEventListener("click", toggleTheme);
+        el("setThemeBtn").addEventListener("click", toggleTheme);
+
+        /* ---------- login panel (demo) ---------- */
+        el("sendCodeBtn").addEventListener("click", function(){
+          var digits = el("phoneInput").value.replace(/[^\d]/g, "");
+          if (digits.length < 7){ toast("Enter your phone number first — international format works best"); el("phoneInput").focus(); return; }
+          toast("Demo: login code sent to " + el("phoneInput").value.trim());
+          el("codeInput").focus();
+        });
+        el("loginBtn").addEventListener("click", function(){
+          var code = el("codeInput").value.replace(/[^\d]/g, "");
+          if (code.length < 4){ toast("Enter the code from Telegram — 4 or more digits"); el("codeInput").focus(); return; }
+          setLoggedIn(true);
+          toast("Logged in as Uday");
+        });
+        el("codeInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") el("loginBtn").click(); });
+
+        /* ---------- clipboard watch ---------- */
+        var lastClip = "";
+        function clipLinkFound(text, silent){
+          if (!text) return false;
+          var m = text.match(/(?:https?:\/\/)?t\.me\/[^\s]+/);
+          if (!m){
+            if (!silent) toast("No Telegram link in the clipboard");
+            return false;
+          }
+          var link = m[0];
+          lastClip = link;
+          el("linkInput").value = link;
+          el("linkBox").classList.remove("error");
+          el("linkError").classList.remove("show");
+          toast("Telegram link ready in Downloads — hit Download");
+          showView("downloads");
+          return true;
+        }
+        el("pasteBtn").addEventListener("click", function(){
+          if (navigator.clipboard && navigator.clipboard.readText){
+            navigator.clipboard.readText().then(function(t){ clipLinkFound(t, false); })
+              .catch(function(){ toast("Clipboard is blocked here — press Ctrl+V in the link field instead"); });
+          } else {
+            toast("Clipboard is blocked here — press Ctrl+V in the link field instead");
+          }
+        });
+        bindSwitch("clipSwitch", function(on){
+          clipWatch = on;
+          toast(on ? "Clipboard watch on — copy a Telegram link and it lands in the Downloads link field" : "Clipboard watch off");
+        });
+        document.addEventListener("paste", function(ev){
+          if (!clipWatch) return;
+          var cd = ev.clipboardData || window.clipboardData;
+          if (cd) clipLinkFound(cd.getData("text"), true);
+        });
+        setInterval(function(){
+          if (!clipWatch || !navigator.clipboard || !navigator.clipboard.readText) return;
+          navigator.clipboard.readText().then(function(t){
+            if (t && t !== lastClip) clipLinkFound(t, true);
+          }).catch(function(){});
+        }, 2500);
+
+        /* ---------- channels browser & preview ---------- */
+        var CHANNELS = [
+          { name: "publicdomain_movies", title: "Public Domain Movies", members: 128400, files: 342 },
+          { name: "linux_isos", title: "Linux ISOs", members: 86400, files: 128 },
+          { name: "blender_tutorials", title: "Blender Tutorials", members: 45210, files: 517 },
+          { name: "wallpapers_hub", title: "Wallpapers Hub", members: 203900, files: 1893 },
+          { name: "open_audiobooks", title: "Open Audiobooks", members: 61980, files: 264 },
+          { name: "study_materials", title: "Study Materials", members: 97750, files: 731 }
+        ];
+        var CAPTIONS = [
+          "Shared in the channel — grab it while it's up.",
+          "This week's upload, enjoy.",
+          "Requested by a member.",
+          "Mirror of the original post.",
+          "New one just dropped.",
+          "From the community collection."
+        ];
+        function fmtMembers(n){
+          return n >= 1000 ? (n/1000).toFixed(1).replace(/\.0$/, "") + "K" : "" + n;
+        }
+        function browseFiles(chan){
+          var out = [];
+          for (var i = 0; i < 8; i++){
+            var msgId = 214 + i*13 + (hashStr(chan.name) % 40);
+            var h = hashStr(chan.name + "/" + msgId);
+            var type = TYPE_CYCLE[h % TYPE_CYCLE.length];
+            var pool = POOLS[type];
+            var pick = pool[h % pool.length];
+            var size;
+            if (type === "video") size = Math.round((180 + (h % 1600)) * MB);
+            else if (type === "audio") size = Math.round((8 + (h % 110)) * MB);
+            else if (type === "photo") size = Math.round((2 + (h % 10)) * MB);
+            else size = Math.round((3 + (h % 260)) * MB);
+            var dt = new Date(Date.now() - (h % 27) * 86400000);
+            out.push({
+              msgId: msgId,
+              name: chan.name + "_" + pick[0] + "_" + msgId + "." + pick[1],
+              size: size, type: type,
+              date: dt.toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" }),
+              msg: CAPTIONS[h % CAPTIONS.length]
+            });
+          }
+          return out;
+        }
+        /* ---------- dialogs: live from the Teleflow server, demo fallback ---------- */
+        var API_BASE = "http://127.0.0.1:8787";
+        var CAT_ORDER = ["channel", "supergroup", "group", "chat", "bot", "saved"];
+        var CAT_LABELS = { channel: "Channels", supergroup: "Supergroups", group: "Groups", chat: "Chats", bot: "Bots", saved: "Saved Messages" };
+        function catLabel(t){ return CAT_LABELS[t] || "Other"; }
+        var DEMO_DIALOGS = CHANNELS.map(function(c){
+          return { id: "demo-" + c.name, name: c.title, type: "channel", username: c.name, demo: true, members: c.members, fileCount: c.files, srcChan: c };
+        });
+        var dialogs = [], dialogsLive = false, dialogsLoaded = false, dialogsLoading = false;
+        var curDialog = null, curFiles = [], chanChecked = {}, pvFile = null;
+        var filesState = "idle", filesErrorMsg = "";
+
+        function normDialog(d){
+          if (!d || d.id == null || d.id === "") return null;
+          return {
+            id: d.id,
+            name: d.name || d.title || ("Dialog " + d.id),
+            type: String(d.type || "chat").toLowerCase(),
+            username: d.username || "",
+            demo: false
+          };
+        }
+        function dialogRowMeta(d){
+          if (d.demo) return "@" + d.username + " · " + fmtMembers(d.members) + " members · " + d.fileCount + " files";
+          if (d.username) return "@" + d.username;
+          return catLabel(d.type).replace(/s$/, "");
+        }
+        function dialogMeta(d){
+          if (d.demo) return "@" + d.username + " · " + fmtMembers(d.members) + " members";
+          var parts = [];
+          if (d.username) parts.push("@" + d.username);
+          parts.push(catLabel(d.type).replace(/s$/, ""));
+          return parts.join(" · ");
+        }
+        function setChanMode(){
+          var chip = el("chanModeChip");
+          if (dialogsLive){ chip.className = "chip live"; chip.innerHTML = '<span class="dot"></span>Live · Teleflow server'; }
+          else { chip.className = "chip"; chip.textContent = "Demo data"; }
+        }
+        function useDemoDialogs(){
+          dialogs = DEMO_DIALOGS.slice();
+          dialogsLive = false; dialogsLoaded = true;
+          el("chanServerNotice").hidden = false;
+          el("chanDemoNote").hidden = false;
+        }
+        function loadDialogs(){
+          if (dialogsLoading) return;
+          dialogsLoading = true;
+          el("chanLoading").hidden = dialogsLoaded;
+          fetchJson(API_BASE + "/api/dialogs", { headers: { "Accept": "application/json" } }, 6000)
+            .then(function(r){
+              dialogsLoading = false;
+              el("chanLoading").hidden = true;
+              if (r.ok && r.parsed && r.data && r.data.ok !== false && Array.isArray(r.data.dialogs)){
+                dialogs = [];
+                r.data.dialogs.forEach(function(d){ var nd = normDialog(d); if (nd) dialogs.push(nd); });
+                dialogsLive = true; dialogsLoaded = true;
+                el("chanServerNotice").hidden = true;
+                el("chanDemoNote").hidden = true;
+              } else if (!dialogsLive){
+                useDemoDialogs();
+              }
+              setChanMode();
+              renderDialogs();
+            })
+            .catch(function(){
+              dialogsLoading = false;
+              el("chanLoading").hidden = true;
+              if (!dialogsLive) useDemoDialogs();
+              setChanMode();
+              renderDialogs();
+            });
+        }
+        function renderDialogs(){
+          var q = el("dlgSearch").value.trim().toLowerCase();
+          var wrap = el("chanList"); wrap.innerHTML = "";
+          var byType = {};
+          dialogs.forEach(function(d){
+            if (q && d.name.toLowerCase().indexOf(q) === -1 && (!d.username || d.username.toLowerCase().indexOf(q) === -1)) return;
+            (byType[d.type] = byType[d.type] || []).push(d);
+          });
+          var order = CAT_ORDER.slice();
+          Object.keys(byType).forEach(function(t){ if (order.indexOf(t) === -1) order.push(t); });
+          var total = 0;
+          order.forEach(function(t){
+            var list = byType[t];
+            if (!list || !list.length) return;
+            list.sort(function(a, b){
+              var an = a.name.toLowerCase(), bn = b.name.toLowerCase();
+              return an < bn ? -1 : (an > bn ? 1 : 0);
+            });
+            total += list.length;
+            var head = document.createElement("div");
+            head.className = "chan-cat-head";
+            head.innerHTML = escapeHtml(catLabel(t)) + '<span class="chip">' + list.length + '</span>';
+            wrap.appendChild(head);
+            list.forEach(function(d){
+              var row = document.createElement("div");
+              row.className = "chan-row" + (curDialog && String(curDialog.id) === String(d.id) ? " active" : "");
+              row.innerHTML =
+                '<div class="chan-ava" aria-hidden="true">' + escapeHtml((d.name.charAt(0) || "?").toUpperCase()) + '</div>' +
+                '<div class="chan-main"><div class="chan-title">' + escapeHtml(d.name) + '</div>' +
+                '<div class="chan-meta">' + escapeHtml(dialogRowMeta(d)) + '</div></div>' +
+                '<span class="chip">Browse</span>';
+              row.addEventListener("click", function(){ openDialog(d); });
+              wrap.appendChild(row);
+            });
+          });
+          if (!total){
+            wrap.innerHTML = q
+              ? '<div class="empty-queue"><div class="big">No matches</div>No channels, groups or chats match that search.</div>'
+              : '<div class="empty-queue"><div class="big">Nothing here yet</div>Your Telegram dialogs will appear here once the Teleflow server loads them.</div>';
+          }
+          el("chanCountChip").textContent = dialogs.length + (dialogs.length === 1 ? " dialog" : " dialogs");
+        }
+        el("dlgSearch").addEventListener("input", renderDialogs);
+        el("chanRetryBtn").addEventListener("click", function(){
+          dialogsLoaded = false;
+          loadDialogs();
+        });
+        /* ---------- dialog files ---------- */
+        function fileDateStr(f){
+          var d = f.date != null ? f.date : (f.timestamp != null ? f.timestamp : null);
+          if (d == null || d === "") return "";
+          if (typeof d === "number"){
+            var dt = new Date(d > 1e12 ? d : d * 1000);
+            return dt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+          }
+          var parsed = Date.parse(d);
+          if (!isNaN(parsed)) return new Date(parsed).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+          return String(d);
+        }
+        function normLiveFile(f, i){
+          var name = f.name || f.fileName || f.file_name || "Untitled file";
+          var msgId = f.msgId != null ? f.msgId : (f.messageId != null ? f.messageId : (f.id != null ? f.id : null));
+          var type = f.type || "";
+          if (!type || type.indexOf("/") !== -1) type = typeOf(name);
+          return {
+            key: msgId != null ? "m" + msgId : "i" + i,
+            msgId: msgId,
+            name: name,
+            size: Number(f.size || f.fileSize || f.file_size || 0) || 0,
+            type: type,
+            date: fileDateStr(f),
+            msg: f.caption || f.message || "",
+            raw: f
+          };
+        }
+        function normDemoFile(f){
+          return { key: "m" + f.msgId, msgId: f.msgId, name: f.name, size: f.size, type: f.type, date: f.date, msg: f.msg, raw: null };
+        }
+        function sortFilesNewest(list){
+          list.sort(function(a, b){
+            var ka = a.msgId != null ? Number(a.msgId) : NaN;
+            var kb = b.msgId != null ? Number(b.msgId) : NaN;
+            if (!isNaN(ka) && !isNaN(kb) && ka !== kb) return kb - ka;
+            var da = Date.parse(a.date || ""), db = Date.parse(b.date || "");
+            if (!isNaN(da) && !isNaN(db)) return db - da;
+            return 0;
+          });
+        }
+        function openDialog(d){
+          curDialog = d; chanChecked = {}; pvFile = null;
+          el("chanDetail").hidden = false;
+          el("previewPanel").hidden = true;
+          el("chanDetailName").textContent = d.name;
+          el("chanDetailMeta").textContent = dialogMeta(d);
+          el("chanSearch").value = "";
+          renderDialogs();
+          if (d.demo){
+            filesState = "ready"; filesErrorMsg = "";
+            curFiles = browseFiles(d.srcChan).map(normDemoFile);
+            sortFilesNewest(curFiles);
+            renderChanFiles();
+          } else {
+            loadDialogFiles(d);
+          }
+        }
+        function loadDialogFiles(d){
+          filesState = "loading"; filesErrorMsg = ""; curFiles = []; chanChecked = {};
+          renderChanFiles();
+          fetchJson(API_BASE + "/api/dialogs/" + encodeURIComponent(String(d.id)) + "/files?limit=50", { headers: { "Accept": "application/json" } }, 10000)
+            .then(function(r){
+              if (!curDialog || String(curDialog.id) !== String(d.id)) return;
+              if (!r.ok || !r.parsed || !r.data || r.data.ok === false){
+                filesState = "error";
+                filesErrorMsg = (r.data && (r.data.error || r.data.message)) || "The Teleflow server didn't return this dialog's files — check that teleflow serve is still running, then pick the dialog again.";
+                renderChanFiles();
+                return;
+              }
+              var raw = r.data.files || r.data.items || [];
+              if (!Array.isArray(raw)) raw = [];
+              curFiles = raw.map(normLiveFile);
+              sortFilesNewest(curFiles);
+              filesState = "ready";
+              el("chanDetailMeta").textContent = dialogMeta(d) + " · " + curFiles.length + (curFiles.length === 1 ? " recent file" : " recent files");
+              renderChanFiles();
+            })
+            .catch(function(){
+              if (!curDialog || String(curDialog.id) !== String(d.id)) return;
+              filesState = "error";
+              filesErrorMsg = "Couldn't reach the Teleflow server — start it with teleflow serve, then pick the dialog again.";
+              renderChanFiles();
+            });
+        }
+        function updateChanSelCount(){
+          var n = Object.keys(chanChecked).filter(function(k){ return chanChecked[k]; }).length;
+          el("chanSelCount").textContent = n ? n + (n === 1 ? " file" : " files") + " selected" : "Nothing selected";
+          el("chanDlBtn").disabled = filesState !== "ready";
+        }
+        function renderChanFiles(){
+          var wrap = el("chanFiles"); wrap.innerHTML = "";
+          if (filesState === "loading"){
+            wrap.innerHTML = '<div class="empty-queue">Loading files…</div>';
+            updateChanSelCount();
+            return;
+          }
+          if (filesState === "error"){
+            wrap.innerHTML = '<div class="empty-queue"><div class="big">Couldn\'t load files</div>' + escapeHtml(filesErrorMsg) + '</div>';
+            updateChanSelCount();
+            return;
+          }
+          if (!curFiles.length){
+            wrap.innerHTML = '<div class="empty-queue"><div class="big">No files here</div>This dialog has no downloadable files in its recent messages.</div>';
+            updateChanSelCount();
+            return;
+          }
+          var q = el("chanSearch").value.trim().toLowerCase();
+          var shown = 0;
+          curFiles.forEach(function(f){
+            if (q && f.name.toLowerCase().indexOf(q) === -1 && f.type.indexOf(q) === -1) return;
+            shown++;
+            var ic = iconFor(f.name);
+            var row = document.createElement("div");
+            row.className = "file-row";
+            row.innerHTML =
+              '<input type="checkbox" data-fkey="'+escapeHtml(f.key)+'"'+(chanChecked[f.key] ? " checked" : "")+' aria-label="Select '+escapeHtml(f.name)+'" />' +
+              '<div class="file-ico '+ic.cls+'" style="width:36px;height:36px;border-radius:9px;">'+ICONS[ic.key]+'</div>' +
+              '<div class="qmain"><div class="qname">'+escapeHtml(f.name)+'</div>' +
+              '<div class="qmeta">'+escapeHtml(fmtSize(f.size) + " · " + f.type + (f.date ? " · " + f.date : ""))+'</div></div>';
+            var cb = row.querySelector("input[type=checkbox]");
+            cb.addEventListener("click", function(ev){ ev.stopPropagation(); });
+            cb.addEventListener("change", function(){ chanChecked[f.key] = cb.checked; updateChanSelCount(); });
+            row.addEventListener("click", function(){ showPreview(f); });
+            wrap.appendChild(row);
+          });
+          if (!shown) wrap.innerHTML = '<div class="empty-queue">No files match that search.</div>';
+          updateChanSelCount();
+        }
+        el("chanSearch").addEventListener("input", renderChanFiles);
+        function fileSrc(f){
+          var base = curDialog.username ? "t.me/" + curDialog.username : "t.me/c/" + curDialog.id;
+          return f.msgId != null ? base + "/" + f.msgId : base;
+        }
+        function queueFilesLocally(sel){
+          var items = [], skippedN = 0;
+          sel.forEach(function(f){
+            var d = prepareDownload(f.name, fileSrc(f), f.size, curDialog.username || String(curDialog.id));
+            if (d.status === "skipped") skippedN++;
+            items.push(d);
+          });
+          if (!items.length) return;
+          queueMany(items); selectedId = items[0].id; renderAll();
+          summaryToast(items.length - skippedN, 0, skippedN, 0);
+          showView("downloads");
+        }
+        function postFilesToServer(sel, done){
+          var btn = el("chanDlBtn");
+          btn.disabled = true;
+          apiPost(API_BASE + "/api/download", {
+            dialogId: curDialog.id,
+            files: sel.map(function(f){ return f.raw || { id: f.msgId, name: f.name, size: f.size, type: f.type }; })
+          }).then(function(){
+            btn.disabled = false;
+            done();
+          }).catch(function(err){
+            btn.disabled = false;
+            toast(err && err.network
+              ? "Couldn't reach the Teleflow server — is teleflow serve running?"
+              : "The server couldn't start those downloads" + (err && err.message ? " — " + err.message : ""));
+          });
+        }
+        el("chanDlBtn").addEventListener("click", function(){
+          if (!curDialog || filesState !== "ready") return;
+          if (!loggedIn){ toast("Log in first — downloads are paused while logged out"); return; }
+          var sel = curFiles.filter(function(f){ return chanChecked[f.key]; });
+          if (!sel.length){ toast("Tick at least one file first"); return; }
+          if (curDialog.demo){ queueFilesLocally(sel); return; }
+          postFilesToServer(sel, function(){ queueFilesLocally(sel); });
+        });
+        function showPreview(f){
+          pvFile = f;
+          el("previewPanel").hidden = false;
+          el("pvName").textContent = f.name;
+          el("pvSize").textContent = fmtSize(f.size);
+          el("pvType").textContent = f.type.charAt(0).toUpperCase() + f.type.slice(1);
+          el("pvDate").textContent = f.date || "—";
+          el("pvChan").textContent = curDialog.username ? "@" + curDialog.username : curDialog.name;
+          el("pvMsg").hidden = !f.msg;
+          el("pvMsg").textContent = f.msg ? "“" + f.msg + "”" : "";
+        }
+        el("previewClose").addEventListener("click", function(){ el("previewPanel").hidden = true; });
+        el("pvDownload").addEventListener("click", function(){
+          if (!pvFile || !curDialog) return;
+          if (!loggedIn){ toast("Log in first — downloads are paused while logged out"); return; }
+          if (curDialog.demo){ queueFilesLocally([pvFile]); return; }
+          var btn = el("pvDownload");
+          btn.disabled = true;
+          apiPost(API_BASE + "/api/download", {
+            dialogId: curDialog.id,
+            files: [pvFile.raw || { id: pvFile.msgId, name: pvFile.name, size: pvFile.size, type: pvFile.type }]
+          }).then(function(){
+            btn.disabled = false;
+            queueFilesLocally([pvFile]);
+          }).catch(function(err){
+            btn.disabled = false;
+            toast(err && err.network
+              ? "Couldn't reach the Teleflow server — is teleflow serve running?"
+              : "The server couldn't start that download" + (err && err.message ? " — " + err.message : ""));
+          });
+        });
+        renderDialogs();
+
+        /* ---------- settings sync ---------- */
+        function syncSettings(){
+          var ss = el("setSkipSwitch"); if (ss) ss.setAttribute("aria-checked", skipDupes ? "true" : "false");
+          var sc = el("setCapSwitch"); if (sc) sc.setAttribute("aria-checked", saveCaptions ? "true" : "false");
+        }
+        el("setWMinus").addEventListener("click", function(){ setWorkers(workers - 1); });
+        el("setWPlus").addEventListener("click", function(){ setWorkers(workers + 1); });
+        el("setSMinus").addEventListener("click", function(){ setSpeedLimit(speedLimitMB - 1); });
+        el("setSPlus").addEventListener("click", function(){ setSpeedLimit(speedLimitMB + 1); });
+        el("setOrganise").addEventListener("change", function(){
+          el("organiseSel").value = this.value;
+          el("organiseSel").dispatchEvent(new Event("change"));
+        });
+        el("organiseSel").addEventListener("change", function(){ el("setOrganise").value = this.value; });
+        el("setSkipSwitch").addEventListener("click", function(){ el("skipSwitch").click(); });
+        el("setCapSwitch").addEventListener("click", function(){ el("capSwitch").click(); });
+        bindSwitch("notifSwitch", function(on){
+          notifOn = on;
+          if (on && "Notification" in window && Notification.permission === "default"){
+            try{ Notification.requestPermission(); }catch(e){}
+          }
+          toast(on ? "Notifications on — a desktop alert fires when a download finishes or fails" : "Notifications off");
+        });
+        bindSwitch("soundSwitch", function(on){
+          soundOn = on;
+          if (on) playSound(true);
+          toast(on ? "Sound on" : "Sound off");
+        });
+
+        /* ---------- pause all ---------- */
+        el("pauseAllBtn").addEventListener("click", function(){
+          var n = 0;
+          downloads.forEach(function(d){
+            if (d.status === "downloading"){ d.status = "paused"; d.speed = 0; n++; }
+          });
+          toast(n ? "Paused " + n + (n === 1 ? " download" : " downloads") : "Nothing is downloading right now");
+          renderAll();
+        });
+
+        /* ---------- drag and drop ---------- */
+        var dragDepth = 0;
+        document.addEventListener("dragenter", function(ev){
+          ev.preventDefault(); dragDepth++;
+          el("dropOverlay").classList.add("show");
+        });
+        document.addEventListener("dragover", function(ev){ ev.preventDefault(); });
+        document.addEventListener("dragleave", function(){
+          dragDepth--;
+          if (dragDepth <= 0){ dragDepth = 0; el("dropOverlay").classList.remove("show"); }
+        });
+        document.addEventListener("drop", function(ev){
+          ev.preventDefault(); dragDepth = 0;
+          el("dropOverlay").classList.remove("show");
+          var dt = ev.dataTransfer; if (!dt) return;
+          var file = null;
+          if (dt.files && dt.files.length){
+            for (var i = 0; i < dt.files.length; i++){
+              if (/\.txt$/i.test(dt.files[i].name) || dt.files[i].type === "text/plain"){ file = dt.files[i]; break; }
+            }
+          }
+          if (file){
+            var reader = new FileReader();
+            reader.onload = function(){
+              el("batchInput").value = String(reader.result || "");
+              updateBatchCount();
+              el("batchBtn").click();
+            };
+            reader.readAsText(file);
+            return;
+          }
+          var text = "";
+          try{ text = dt.getData("text/plain") || dt.getData("text/uri-list") || ""; }catch(e){}
+          if (text.trim()){
+            el("batchInput").value = text.trim();
+            updateBatchCount();
+            el("batchBtn").click();
+          } else {
+            toast("Drop a .txt file of links, or drag links onto the page");
+          }
+        });
+
+        /* ---------- first-time setup wizard ---------- */
+        var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+        var wizPhone = "";
+
+        function fetchJson(url, opts, timeoutMs){
+          opts = opts || {};
+          var ctrl = ("AbortController" in window) ? new AbortController() : null;
+          var timer = null;
+          if (ctrl){
+            opts.signal = ctrl.signal;
+            timer = setTimeout(function(){ ctrl.abort(); }, timeoutMs || 5000);
+          }
+          return fetch(url, opts).then(function(res){
+            if (timer) clearTimeout(timer);
+            return res.text().then(function(txt){
+              var data = {}, parsed = !txt;
+              try { data = txt ? JSON.parse(txt) : {}; parsed = true; } catch(e){}
+              return { ok: res.ok, status: res.status, data: data, parsed: parsed };
+            });
+          }).catch(function(){
+            if (timer) clearTimeout(timer);
+            throw { network: true };
+          });
+        }
+        function apiPost(path, body){
+          return fetchJson(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body || {})
+          }, 10000).then(function(r){
+            if (!r.parsed) throw { network: true };
+            if (!r.ok) throw { server: true, status: r.status, message: (r.data && (r.data.error || r.data.message)) || "" };
+            return r.data;
+          });
+        }
+        /* "app" = saved session exists, "wizard" = server up but no session, "down" = server unreachable */
+        function checkSession(){
+          return fetchJson("/api/session", { headers: { "Accept": "application/json" } }, 4000)
+            .then(function(r){
+              if (!r.ok || !r.parsed) return "down";
+              return (r.data && r.data.loggedIn) ? "app" : "wizard";
+            })
+            .catch(function(){ return "down"; });
+        }
+        function wizError(id, msg){
+          var e = el(id);
+          if (msg){ e.textContent = msg; e.classList.add("show"); }
+          else { e.textContent = ""; e.classList.remove("show"); }
+        }
+        function setBusy(btn, busy, busyLabel){
+          if (busy){
+            if (!btn.getAttribute("data-label")) btn.setAttribute("data-label", btn.textContent);
+            btn.disabled = true;
+            if (busyLabel) btn.textContent = busyLabel;
+          } else {
+            btn.disabled = false;
+            var orig = btn.getAttribute("data-label");
+            if (orig) btn.textContent = orig;
+          }
+        }
+        function wizFail(err, errId, serverFallback){
+          if (err && err.network){
+            el("serverNotice").hidden = false;
+            wizError(errId, "Couldn't reach the Teleflow server — start it with the command in the note above, then try again.");
+            window.scrollTo(0, 0);
+          } else {
+            wizError(errId, (err && err.message) ? err.message : serverFallback);
+          }
+        }
+        var WIZ_PANELS = ["wizStep1", "wizStep2", "wizStep3", "wizStep2fa", "wizDone"];
+        var WIZ_STEPNUM = { wizStep1: 1, wizStep2: 2, wizStep3: 3, wizStep2fa: 3, wizDone: 4 };
+        function wizShow(panelId){
+          WIZ_PANELS.forEach(function(p){ el(p).hidden = p !== panelId; });
+          var cur = WIZ_STEPNUM[panelId];
+          var items = document.querySelectorAll("#wizardSteps .step");
+          for (var i = 0; i < items.length; i++){
+            var n = parseInt(items[i].getAttribute("data-step"), 10);
+            items[i].classList.toggle("current", n === cur);
+            items[i].classList.toggle("done", n < cur);
+            if (n === cur) items[i].setAttribute("aria-current", "step");
+            else items[i].removeAttribute("aria-current");
+            var dot = items[i].querySelector(".step-dot");
+            if (n < cur) dot.innerHTML = CHECK_SVG;
+            else dot.textContent = n;
+          }
+        }
+        function enterApp(){
+          el("wizard").hidden = true;
+          el("appShell").hidden = false;
+          setLoggedIn(true);
+          showView("downloads");
+        }
+        function wizFinishLogin(){
+          wizShow("wizDone");
+          el("wizStartBtn").focus();
+        }
+
+        /* Step 1 — API credentials */
+        el("wizApiBtn").addEventListener("click", function(){
+          var idVal = el("wizApiId").value.trim();
+          var hashVal = el("wizApiHash").value.trim();
+          if (!idVal){
+            wizError("wizApiError", "Enter your api_id — the number shown under API development tools on my.telegram.org.");
+            el("wizApiId").focus(); return;
+          }
+          if (!/^\d+$/.test(idVal) || parseInt(idVal, 10) <= 0){
+            wizError("wizApiError", "That api_id doesn't look right — it should be numbers only, with no spaces or letters.");
+            el("wizApiId").focus(); return;
+          }
+          if (!hashVal){
+            wizError("wizApiError", "Enter your api_hash — the long string shown next to the api_id on my.telegram.org.");
+            el("wizApiHash").focus(); return;
+          }
+          wizError("wizApiError", "");
+          var btn = el("wizApiBtn");
+          setBusy(btn, true, "Saving…");
+          apiPost("/api/login/credentials", { apiId: Number(idVal), apiHash: hashVal })
+            .then(function(){
+              setBusy(btn, false);
+              wizShow("wizStep2");
+              el("wizPhone").focus();
+            })
+            .catch(function(err){
+              setBusy(btn, false);
+              wizFail(err, "wizApiError", "The server didn't accept those credentials — double-check the api_id and api_hash and try again.");
+            });
+        });
+        el("wizApiId").addEventListener("input", function(){ wizError("wizApiError", ""); });
+        el("wizApiHash").addEventListener("input", function(){ wizError("wizApiError", ""); });
+
+        /* Step 2 — phone number */
+        el("wizPhoneBtn").addEventListener("click", function(){
+          var phone = el("wizPhone").value.trim();
+          var digits = phone.replace(/[^\d]/g, "");
+          if (phone.charAt(0) !== "+" || digits.length < 8 || digits.length > 15){
+            wizError("wizPhoneError", "Enter your number in international format, starting with the country code — e.g. +91 98765 43210.");
+            el("wizPhone").focus(); return;
+          }
+          wizError("wizPhoneError", "");
+          var btn = el("wizPhoneBtn");
+          setBusy(btn, true, "Sending…");
+          apiPost("/api/login/phone", { phone: phone })
+            .then(function(){
+              setBusy(btn, false);
+              wizPhone = phone;
+              el("wizCodePhone").textContent = phone;
+              wizShow("wizStep3");
+              el("wizCode").focus();
+            })
+            .catch(function(err){
+              setBusy(btn, false);
+              wizFail(err, "wizPhoneError", "Telegram didn't accept that number — check it and try again.");
+            });
+        });
+        el("wizPhone").addEventListener("input", function(){ wizError("wizPhoneError", ""); });
+        el("wizPhoneBack").addEventListener("click", function(){ wizShow("wizStep1"); });
+
+        /* Step 3 — verification code */
+        el("wizCodeBtn").addEventListener("click", function(){
+          var code = el("wizCode").value.replace(/[^\d]/g, "");
+          if (code.length < 4){
+            wizError("wizCodeError", "Enter the login code Telegram sent you.");
+            el("wizCode").focus(); return;
+          }
+          wizError("wizCodeError", "");
+          var btn = el("wizCodeBtn");
+          setBusy(btn, true, "Verifying…");
+          apiPost("/api/login/code", { code: code })
+            .then(function(data){
+              setBusy(btn, false);
+              if (data && (data.needsPassword || data.status === "password_required" || data.status === "passwordRequired")){
+                wizShow("wizStep2fa");
+                el("wizPass").focus();
+              } else {
+                wizFinishLogin();
+              }
+            })
+            .catch(function(err){
+              setBusy(btn, false);
+              wizFail(err, "wizCodeError", "That code didn't work — it may be wrong or expired. Check it and try again, or resend a new code.");
+            });
+        });
+        el("wizCode").addEventListener("input", function(){ wizError("wizCodeError", ""); });
+        el("wizResendBtn").addEventListener("click", function(){
+          var btn = el("wizResendBtn");
+          setBusy(btn, true, "Sending…");
+          apiPost("/api/login/resend", { phone: wizPhone })
+            .then(function(){
+              setBusy(btn, false);
+              wizError("wizCodeError", "");
+              toast("A new login code was sent to " + (wizPhone || "your number"));
+              el("wizCode").focus();
+            })
+            .catch(function(err){
+              setBusy(btn, false);
+              wizFail(err, "wizCodeError", "Couldn't resend the code — try again in a moment.");
+            });
+        });
+        el("wizDiffNum").addEventListener("click", function(){
+          wizError("wizCodeError", "");
+          wizShow("wizStep2");
+          el("wizPhone").focus();
+        });
+
+        /* Step 4 — two-step verification password (only when Telegram asks) */
+        el("wizPassBtn").addEventListener("click", function(){
+          var pass = el("wizPass").value;
+          if (!pass){
+            wizError("wizPassError", "Enter your two-step verification password.");
+            el("wizPass").focus(); return;
+          }
+          wizError("wizPassError", "");
+          var btn = el("wizPassBtn");
+          setBusy(btn, true, "Signing in…");
+          apiPost("/api/login/password", { password: pass })
+            .then(function(){
+              setBusy(btn, false);
+              wizFinishLogin();
+            })
+            .catch(function(err){
+              setBusy(btn, false);
+              wizFail(err, "wizPassError", "That password wasn't accepted — check it and try again.");
+            });
+        });
+        el("wizPass").addEventListener("input", function(){ wizError("wizPassError", ""); });
+        el("wizPassBack").addEventListener("click", function(){ wizShow("wizStep3"); });
+
+        /* Done — enter the app */
+        el("wizStartBtn").addEventListener("click", function(){
+          enterApp();
+          toast("Welcome to Teleflow — paste a message link to start your first download");
+        });
+
+        /* Server notice — retry / demo */
+        el("serverRetryBtn").addEventListener("click", function(){
+          var btn = el("serverRetryBtn");
+          setBusy(btn, true, "Checking…");
+          checkSession().then(function(state){
+            setBusy(btn, false);
+            if (state === "app"){ enterApp(); }
+            else if (state === "wizard"){
+              el("serverNotice").hidden = true;
+              toast("Connected to the Teleflow server");
+            } else {
+              toast("Still can't reach the Teleflow server — check that teleflow serve is running");
+            }
+          });
+        });
+        el("demoBtn").addEventListener("click", function(){
+          enterApp();
+          toast("Demo interface — downloads here are simulated until the Teleflow server is running");
+        });
+
+        /* Enter key submits each wizard step */
+        function wizEnter(inputId, btnId){
+          el(inputId).addEventListener("keydown", function(ev){
+            if (ev.key === "Enter"){ ev.preventDefault(); el(btnId).click(); }
+          });
+        }
+        wizEnter("wizApiId", "wizApiBtn");
+        wizEnter("wizApiHash", "wizApiBtn");
+        wizEnter("wizPhone", "wizPhoneBtn");
+        wizEnter("wizCode", "wizCodeBtn");
+        wizEnter("wizPass", "wizPassBtn");
+
+        /* On load: a saved session goes straight into the app; otherwise the wizard shows. */
+        checkSession().then(function(state){
+          el("wizardChecking").hidden = true;
+          if (state === "app"){ enterApp(); return; }
+          el("wizardMain").hidden = false;
+          wizShow("wizStep1");
+          if (state === "down") el("serverNotice").hidden = false;
+        });
+
+        renderHistory();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>

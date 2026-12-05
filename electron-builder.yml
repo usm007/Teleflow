@@ -1,0 +1,61 @@
+# electron-builder configuration for the Teleflow desktop app.
+# Build installers with:
+#   npm run dist        (current OS)
+#   npm run dist:win    (Windows .exe installer + portable)
+#   npm run dist:mac    (macOS .dmg)
+#   npm run dist:linux  (Linux .AppImage + .deb)
+#
+# No code signing is configured (no certificate here). The Windows
+# installer will show a SmartScreen warning and macOS will need a
+# right-click Open the first time, because the app is unsigned.
+# Add a certificate later and set the signing options to remove those.
+
+appId: com.teleflow.app
+productName: Teleflow
+copyright: Copyright © 2026 Teleflow
+
+# Plain files on disk (no asar archive) so the internal Node server can
+# read dist/ and gui/ with ordinary fs calls, exactly as in development.
+asar: false
+
+directories:
+  output: dist-installers
+
+files:
+  - dist/**/*
+  - gui/**/*
+  - electron/main.js
+  - package.json
+  # Never ship source, tests, local state or partial downloads.
+  - "!**/*.ts"
+  - "!**/*.map"
+  - "!**/*.part"
+  - "!**/*.part.state.json"
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+
+nsis:
+  # One-click, per-user install (no admin rights needed).
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Teleflow
+
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  category: public.app-category.utilities
+
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Utility
+  maintainer: Teleflow

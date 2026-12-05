@@ -9,6 +9,9 @@ import * as path from "path";
  *   TG_PHONE      - phone number in international format (optional; prompted if missing)
  *   TG_SESSION    - path to the session file (optional)
  *   TG_OUT_DIR    - default download directory (optional)
+ *   TELEFLOW_DATA_DIR - directory for local state (session, history,
+ *      api.json). The desktop app sets this to the OS app-data folder;
+ *      the CLI defaults to .teleflow/ under the working directory.
  */
 
 export interface Config {
@@ -19,7 +22,8 @@ export interface Config {
   outDir: string;
 }
 
-const DATA_DIR = path.join(process.cwd(), ".teleflow");
+const DATA_DIR =
+  process.env.TELEFLOW_DATA_DIR || path.join(process.cwd(), ".teleflow");
 
 /** Directory for local state (session, history). */
 export function dataDir(): string {

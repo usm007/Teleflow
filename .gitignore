@@ -2,6 +2,7 @@
 .teleflow/
 node_modules/
 dist/
+dist-installers/
 downloads/
 *.part
 *.part.state.json

@@ -189,6 +189,56 @@ function userInfo(user: Api.User): { firstName: string; username: string; id: nu
   };
 }
 
+// ---- Static GUI (for `teleflow serve` and the desktop app) ----
+
+/**
+ * Directory holding the GUI (gui/index.html). Candidates, in order:
+ *  TELEFLOW_GUI_DIR (explicit override) → gui/ next to the compiled
+ *  dist/ (repo checkout, and the packaged app where dist/ and gui/
+ *  sit side by side under resources/app) → gui/ under the working
+ *  directory. Returns the first candidate that contains index.html,
+ *  or the dist-relative one when none exists (so the error is clear).
+ */
+export function guiDir(): string {
+  const candidates: string[] = [];
+  if (process.env.TELEFLOW_GUI_DIR) candidates.push(process.env.TELEFLOW_GUI_DIR);
+  candidates.push(path.join(__dirname, "..", "gui"));
+  candidates.push(path.join(process.cwd(), "gui"));
+  for (const dir of candidates) {
+    try {
+      if (fs.existsSync(path.join(dir, "index.html"))) return dir;
+    } catch {
+      // Ignore; try the next candidate.
+    }
+  }
+  return candidates[1];
+}
+
+const GUI_CONTENT_TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".webp": "image/webp",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+};
+
+/**
+ * The GUI hard-codes its API base as http://127.0.0.1:8787. When the
+ * server serves the GUI itself, rewrite that one literal to a
+ * same-origin (relative) base at serve time, so the page works on
+ * whatever port the server actually listens on. The file on disk is
+ * never modified; only the bytes sent to the browser are rewritten.
+ */
+const GUI_API_BASE_LITERAL = 'var API_BASE = "http://127.0.0.1:8787";';
+
 export class TeleflowServer {
   private client: TelegramClient | null = null;
   private clientConnected = false;
@@ -198,6 +248,54 @@ export class TeleflowServer {
   private jobSeq = 0;
   private dialogsCache = new Map<string, CachedDialog>();
   private server: http.Server | null = null;
+  private listeningPort = 0;
+
+  /** Port the server is listening on (0 until listen() resolves). */
+  get port(): number {
+    return this.listeningPort;
+  }
+
+  /**
+   * Serve the static GUI. GET / serves gui/index.html; GET /gui/* serves
+   * a file under gui/. Returns true when it answered the request, false
+   * when the path is not a GUI path or the file does not exist (the
+   * caller then routes to /api, which answers 404 JSON).
+   */
+  private serveGui(pathname: string, res: http.ServerResponse): boolean {
+    let rel: string | null = null;
+    if (pathname === "/" || pathname === "/index.html") rel = "index.html";
+    else if (pathname.startsWith("/gui/")) rel = pathname.slice("/gui/".length);
+    if (rel === null || rel === "") return false;
+    const root = guiDir();
+    const file = path.resolve(root, rel);
+    // Refuse paths that escape the gui directory.
+    if (file !== root && !file.startsWith(root + path.sep)) return false;
+    let data: Buffer;
+    try {
+      data = fs.readFileSync(file);
+    } catch {
+      return false;
+    }
+    const ext = path.extname(file).toLowerCase();
+    let body: Buffer = data;
+    if (ext === ".html") {
+      // Rewrite the hard-coded API base to same-origin at serve time.
+      const text = data.toString("utf8");
+      if (text.includes(GUI_API_BASE_LITERAL)) {
+        body = Buffer.from(
+          text.replace(GUI_API_BASE_LITERAL, 'var API_BASE = "";'),
+          "utf8",
+        );
+      }
+    }
+    res.writeHead(200, {
+      "Content-Type": GUI_CONTENT_TYPES[ext] ?? "application/octet-stream",
+      "Access-Control-Allow-Origin": "*",
+      "Cache-Control": "no-cache",
+    });
+    res.end(body);
+    return true;
+  }
 
   /** Config for a Telegram client, from env or api.json. Null when none. */
   private credentials(): { apiId: number; apiHash: string } | null {
@@ -1005,6 +1103,11 @@ export class TeleflowServer {
       }
       const body =
         method === "POST" ? await this.readJsonBody(req) : undefined;
+      // The static GUI is served same-origin; everything else is /api.
+      if (method === "GET" && this.serveGui(url.pathname, res)) {
+        status = 200;
+        return;
+      }
       const { status: s, payload } = await this.route(
         method,
         url.pathname,
@@ -1041,6 +1144,7 @@ export class TeleflowServer {
       this.server = server;
       server.on("error", reject);
       server.listen(port, "127.0.0.1", () => {
+        this.listeningPort = port;
         console.log(`Teleflow server listening on http://127.0.0.1:${port}`);
         resolve();
       });
@@ -1072,4 +1176,31 @@ export async function serve(port: number): Promise<void> {
     process.once("SIGINT", () => void shutdown());
     process.once("SIGTERM", () => void shutdown());
   });
+}
+
+/**
+ * Start a server on startPort, or the next free port when it is busy.
+ * Used by the desktop app, which shows the GUI from the port it really
+ * got. Returns the server and the port it is listening on. Only
+ * EADDRINUSE is retried; any other listen error is thrown.
+ */
+export async function startOnFreePort(
+  startPort: number,
+  maxTries = 20,
+): Promise<{ server: TeleflowServer; port: number }> {
+  let lastError: unknown = null;
+  for (let i = 0; i < maxTries; i++) {
+    const port = startPort + i;
+    const server = new TeleflowServer();
+    try {
+      await server.listen(port);
+      return { server, port };
+    } catch (err) {
+      lastError = err;
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code !== "EADDRINUSE") throw err;
+      // Port busy: try the next one.
+    }
+  }
+  throw lastError;
 }
